@@ -1,0 +1,5 @@
+# App Explorer — PLATFORM-SUPPORT
+
+Document revision: rev.1 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T14:38:08+00:00 | Status: Documentation-only plan | Location: docs/PLATFORM-SUPPORT.md
+
+I prioritize Android phones/tablets, foldables, optional Android TV and embedded compatibility. Native Kotlin/Compose, no web wrapper. Determine min/target SDK using device tests and current platform rules; no unsupported version claim. Optional self-hosted Linux relay, Linux native catalog browser (qualified Qt Quick/Flutter/Slint), Windows native companion and macOS lower priority, web/PWA for catalog/configuration only. Wear OS low-priority compatible companion; iOS/iPadOS catalog only, cannot install APKs. Desktop does not impersonate Android installer; authorized device operations use scoped bridge and target consent. Assess browser extension only if share/enroll workflow justifies it; no forced port. Each platform has separate packaging, accessibility, permissions, lifecycle, recovery and release qualification.

@@ -1,0 +1,5 @@
+# App Explorer — INSTALLATION-ENGINE
+
+Document revision: rev.1 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T14:38:08+00:00 | Status: Documentation-only plan | Location: docs/INSTALLATION-ENGINE.md
+
+I will reuse qualified APK Installer components via reviewed contracts and licensing, otherwise a minimal native PackageInstaller.Session adapter. Validate package name, versionCode, signer lineage, hash, ABI, split set and storage before commit. Standard Android consent and unknown-source settings; handle pending user action, callback correlation, user denial and process death. Never auto-click or bypass OS confirmation. Persist owned session ID, reconcile outcome with permitted installed state, abandon only uncommitted owned sessions. Batch queue sequential confirmation unless actual platform policy permits otherwise; no universal silent install. Optional Access/Shizuku or managed-device adapters separately consented and qualified; no mandatory root. Downgrade, uninstall and work profiles governed by OS and explicit user authority.

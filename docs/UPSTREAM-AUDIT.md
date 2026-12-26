@@ -1,0 +1,5 @@
+# App Explorer — UPSTREAM-AUDIT
+
+Document revision: rev.1 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T14:38:08+00:00 | Status: Documentation-only plan | Location: docs/UPSTREAM-AUDIT.md
+
+Research candidates (not imports): https://gitlab.com/fdroid/fdroidclient ; https://gitlab.com/fdroid/fdroidserver ; https://codeberg.org/droidify/client ; https://github.com/NeoApplications/Neo-Store ; https://github.com/ImranR98/Obtainium ; https://github.com/accrescent ; https://android.googlesource.com/platform/tools/apksig/ ; https://github.com/GoreeCloud/apk-installer . I will pin exact commits/tags, validate origin/signatures where available, inspect architecture, protocol APIs, tests, dependencies, license/NOTICE and maintenance, audit vulnerabilities and compare independent implementation, dependency use, fork or import. Preserve authorship and attribution, SBOM and immutable provenance; no code admission before review. Verify current Android official PackageInstaller docs and developer distribution policy at https://developer.android.com/reference/android/content/pm/PackageInstaller . No claim of exact-revision inspection yet.

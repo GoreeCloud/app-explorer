@@ -1,0 +1,5 @@
+# App Explorer — COMPETITIVE-OBJECTIVES
+
+Document revision: rev.1 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T14:38:08+00:00 | Status: Documentation-only plan | Location: docs/COMPETITIVE-OBJECTIVES.md
+
+I benchmark F-Droid (protocol/security/software freedom), Droid-ify (responsive native interaction), Neo Store (repository controls), Obtainium (developer release adapters), Accrescent (secure distribution), Google Play (presentation without tracking/ads). Engineering hypotheses: sync failures -> isolated incremental workers/mirror diagnostics; duplicate apps -> variant-preserving identity; signer conflicts -> upfront continuity check; discovery -> local FTS and curated collections; unclear privacy -> evidence and permission deltas; limited update control -> per-app policy; slow sync -> progressive rendering; install failures -> actionable OS diagnostics; migration gaps -> portable manifests; stale sources -> Sentinel. Validate with dated issue links and exact upstream reproduction rather than asserting unsupported parity or superiority. Targets in TESTING.md.
