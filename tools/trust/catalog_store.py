@@ -26,7 +26,8 @@ CREATE TABLE sources (
  OR (timestamp IS NOT NULL AND entry_sha IS NOT NULL AND index_sha IS NOT NULL AND expires IS NOT NULL))
 );
 CREATE TABLE snapshots (
- source TEXT PRIMARY KEY REFERENCES sources(id), raw BLOB NOT NULL
+ source TEXT PRIMARY KEY REFERENCES sources(id), raw BLOB NOT NULL,
+ raw_sha TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('full','diff'))
 );
 CREATE TABLE packages (
  source TEXT NOT NULL REFERENCES sources(id), package TEXT NOT NULL,
@@ -44,7 +45,8 @@ CREATE TABLE non_apk_files (
  path TEXT NOT NULL, size INTEGER NOT NULL, PRIMARY KEY(source,sha)
 );
 CREATE INDEX package_lookup ON packages(package);
-PRAGMA user_version=1;
+CREATE VIRTUAL TABLE app_search USING fts5(source UNINDEXED, package, names, tokenize='unicode61');
+PRAGMA user_version=2;
 """
 
 def check_path(path, create=False):
@@ -77,7 +79,7 @@ def connection(path, initialize=False):
         db.execute("PRAGMA foreign_keys=ON")
         db.execute("PRAGMA synchronous=FULL")
         if not initialize:
-            cp.require(db.execute("PRAGMA user_version").fetchone()[0] == 1,
+            cp.require(db.execute("PRAGMA user_version").fetchone()[0] == 2,
                        "unsupported database version")
         yield db
     finally:
@@ -173,7 +175,37 @@ def parse_catalog(raw, timestamp, count):
             cp.require(len(rows)<=MAX_RELEASES, "release limit exceeded")
     return app_ids,rows,non_apk
 
-def ingest(path, source, classes, jar, artifact, now_ms, max_days=30):
+def strict_json(raw):
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=cp.unique_pairs,
+                      parse_constant=cp.no_constant)
+
+def canonical(value):
+    return json.dumps(value,ensure_ascii=True,sort_keys=True,separators=(",",":"),allow_nan=False).encode()
+
+def merge_patch(base, patch, depth=0):
+    # RFC 7396: null removes a member; arrays and scalars replace.
+    cp.require(depth<=64,"merge depth limit")
+    if not isinstance(patch,dict):
+        return patch
+    result=dict(base) if isinstance(base,dict) else {}
+    for key,value in patch.items():
+        if value is None:
+            result.pop(key,None)
+        else:
+            result[key]=merge_patch(result.get(key),value,depth+1)
+    return result
+
+def search_names(raw, packages):
+    data=strict_json(raw)["packages"]
+    for package in packages:
+        localized=data[package]["metadata"].get("name",{})
+        names=[]
+        if isinstance(localized,dict):
+            names=[v[:256] for k,v in sorted(localized.items())[:64]
+                   if isinstance(v,str)]
+        yield package," ".join(names)
+
+def ingest(path, source, classes, jar, artifact, now_ms, max_days=30, diff=False):
     with connection(path) as db, transaction(db):
         old=db.execute("SELECT pin,timestamp,entry_sha,index_sha FROM sources WHERE id=?",
                        (source,)).fetchone()
@@ -183,19 +215,34 @@ def ingest(path, source, classes, jar, artifact, now_ms, max_days=30):
                              "org.goreecloud.appexplorer.tools.EntryProbe",str(jar),pin,
                              "--verified-payload"],capture_output=True,timeout=20)
         cp.require(proc.returncode==0,"entry signature rejected")
-        ts,age,desc,_=cp.read_entry(proc.stdout)
+        ts,age,desc,diffs=cp.read_entry(proc.stdout)
         entry_sha=hashlib.sha256(proc.stdout).hexdigest()
         limit=cp.policy(ts,age,entry_sha,now_ms,max_days,prev,prev_sha)
-        raw=read_authenticated_artifact(artifact,desc)
+        if diff:
+            cp.require(prev is not None and ts>prev and prev in diffs,
+                       "no applicable authenticated diff")
+            existing=db.execute("SELECT raw,raw_sha FROM snapshots WHERE source=?", (source,)).fetchone()
+            cp.require(existing is not None and hashlib.sha256(existing[0]).hexdigest()==existing[1],
+                       "stored snapshot missing or corrupted")
+            patch=strict_json(read_authenticated_artifact(artifact,diffs[prev]))
+            cp.require(isinstance(patch,dict),"diff must be an object")
+            merged=merge_patch(strict_json(existing[0]),patch)
+            raw=json.dumps(merged,ensure_ascii=True,separators=(",",":"),allow_nan=False).encode()
+            cp.require(len(raw)<=cp.MAX_BYTES,"merged snapshot too large")
+        else:
+            raw=read_authenticated_artifact(artifact,desc)
         packages,releases,non_apk=parse_catalog(raw,ts,desc["numPackages"])
         if prev==ts:
             cp.require(prev_index==desc["sha256"],"same timestamp conflicting catalog")
-            existing=db.execute("SELECT raw FROM snapshots WHERE source=?", (source,)).fetchone()
-            cp.require(existing is not None and hashlib.sha256(existing[0]).hexdigest()==prev_index,
+            existing=db.execute("SELECT raw,raw_sha,kind FROM snapshots WHERE source=?", (source,)).fetchone()
+            cp.require(existing is not None and hashlib.sha256(existing[0]).hexdigest()==existing[1],
                        "stored snapshot missing or corrupted")
-            # Do not silently overwrite an existing baseline, even with same bytes.
+            cp.require(canonical(strict_json(existing[0]))==canonical(strict_json(raw)),"reconstruction mismatch")
+            # A full verification can confirm a reconstructed snapshot, but do not
+            # silently overwrite the existing baseline at the same timestamp.
             return {"source":source,"status":"unchanged","timestamp":ts,
                     "packages":len(packages),"releases":len(releases),"non_apk":len(non_apk)}
+        db.execute("DELETE FROM app_search WHERE source=?", (source,))
         db.execute("DELETE FROM non_apk_files WHERE source=?", (source,))
         db.execute("DELETE FROM releases WHERE source=?", (source,))
         db.execute("DELETE FROM packages WHERE source=?", (source,))
@@ -205,8 +252,11 @@ def ingest(path, source, classes, jar, artifact, now_ms, max_days=30):
                        ((source,*r) for r in releases))
         db.executemany("INSERT INTO non_apk_files VALUES (?,?,?,?)",
                        ((source,*r) for r in non_apk))
-        db.execute("INSERT INTO snapshots(source,raw) VALUES (?,?) ON CONFLICT(source) "
-                   "DO UPDATE SET raw=excluded.raw",(source,raw))
+        db.executemany("INSERT INTO app_search(source,package,names) VALUES (?,?,?)",
+                       ((source,p,n) for p,n in search_names(raw,packages)))
+        db.execute("INSERT INTO snapshots(source,raw,raw_sha,kind) VALUES (?,?,?,?) "
+                   "ON CONFLICT(source) DO UPDATE SET raw=excluded.raw,raw_sha=excluded.raw_sha,"
+                   "kind=excluded.kind",(source,raw,hashlib.sha256(raw).hexdigest(),"diff" if diff else "full"))
         db.execute("UPDATE sources SET timestamp=?,entry_sha=?,index_sha=?,expires=?,"
                    "package_count=?,release_count=? WHERE id=?",
                    (ts,entry_sha,desc["sha256"],ts+limit*cp.DAY_MS,len(packages),len(releases),source))
@@ -221,6 +271,29 @@ def status(path, now_ms):
                 for r in db.execute("SELECT id,timestamp,package_count,release_count,expires "
                                     "FROM sources ORDER BY id")]
 
+def search(path, query, now_ms, limit=30):
+    cp.require(isinstance(query,str) and 0<len(query)<=256,"invalid search query")
+    cp.integer(limit,1,100)
+    terms=re.findall(r"[^\W_]+",query,flags=re.UNICODE)
+    cp.require(0<len(terms)<=12,"invalid search terms")
+    expression=" AND ".join('"'+term+'"*' for term in terms)
+    with connection(path) as db:
+        rows=db.execute("""SELECT a.source,a.package,a.names,
+            CASE WHEN s.expires<? THEN 'stale' WHEN s.timestamp>? THEN 'future' ELSE 'cached' END
+            FROM app_search a JOIN sources s ON a.source=s.id
+            WHERE app_search MATCH ? ORDER BY bm25(app_search),a.package,a.source LIMIT ?""",
+            (now_ms,now_ms+300000,expression,limit))
+        return [{"source":r[0],"package":r[1],"names":r[2],"state":r[3]} for r in rows]
+
+def variants(path, package):
+    cp.require(isinstance(package,str) and len(package)<=255 and PACKAGE.fullmatch(package),
+               "invalid package ID")
+    with connection(path) as db:
+        return [{"source":r[0],"sha256":r[1],"version_code":r[2],
+                 "size":r[3],"declared_signers":json.loads(r[4])}
+                for r in db.execute("SELECT source,sha,version_code,size,declared_signers "
+                "FROM releases WHERE package=? ORDER BY version_code DESC,source,sha LIMIT 500",(package,))]
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("database",type=Path)
@@ -229,13 +302,18 @@ def main():
     en=sub.add_parser("enroll");en.add_argument("source");en.add_argument("pin")
     ing=sub.add_parser("ingest");ing.add_argument("source");ing.add_argument("classes",type=Path)
     ing.add_argument("jar",type=Path);ing.add_argument("artifact",type=Path)
+    ing.add_argument("--diff",action="store_true")
     sub.add_parser("status")
+    se=sub.add_parser("search");se.add_argument("query")
+    va=sub.add_parser("variants");va.add_argument("package")
     a=p.parse_args()
     now=time.time_ns()//1_000_000
     try:
         if a.command=="init":init(a.database);result={"status":"initialized"}
         elif a.command=="enroll":enroll(a.database,a.source,a.pin);result={"status":"enrolled"}
-        elif a.command=="ingest":result=ingest(a.database,a.source,a.classes,a.jar,a.artifact,now)
+        elif a.command=="ingest":result=ingest(a.database,a.source,a.classes,a.jar,a.artifact,now,diff=a.diff)
+        elif a.command=="search":result=search(a.database,a.query,now)
+        elif a.command=="variants":result=variants(a.database,a.package)
         else:result=status(a.database,now)
         print(json.dumps(result,sort_keys=True))
     except (ValueError,TypeError,OSError,sqlite3.Error,RecursionError,subprocess.SubprocessError):

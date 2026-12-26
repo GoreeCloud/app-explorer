@@ -48,13 +48,17 @@ class StoreTests(unittest.TestCase):
         self.path=Path(self.dir.name);self.db=self.path/"state.sqlite"
         cs.init(self.db);cs.enroll(self.db,"one",self.pin)
         self.counter=0
-    def signed(self,ts,cat=None,count=1):
+    def signed(self,ts,cat=None,count=1,base=None,patch=None):
         self.counter+=1
         raw=json.dumps(catalog(ts) if cat is None else cat).encode()
         f=self.path/f"{self.counter}.json";f.write_bytes(raw)
         j=self.path/f"{self.counter}.jar"
         e={"timestamp":ts,"version":30000,"index":{"name":"/index-v2.json","size":len(raw),
            "sha256":hashlib.sha256(raw).hexdigest(),"numPackages":count}}
+        if base is not None:
+            diff_raw=json.dumps(patch).encode()
+            e["diffs"]={str(base):{"name":f"/diff/{base}.json","sha256":hashlib.sha256(diff_raw).hexdigest(),"size":len(diff_raw),"numPackages":1}}
+            f.write_bytes(diff_raw)
         with zipfile.ZipFile(j,"w") as z:z.writestr("entry.json",json.dumps(e))
         subprocess.run(["jarsigner","-keystore",str(self.key),"-storepass","fixture-only",
                         "-digestalg","SHA-256","-sigalg","SHA256withRSA",str(j),"fixture"],
@@ -146,6 +150,79 @@ class StoreTests(unittest.TestCase):
         a=catalog(ts,key,sha=key)
         with self.assertRaises(cp.Rejected):
             cs.parse_catalog(json.dumps(a).encode(),ts,1)
+    def test_diff_replacement_and_full_confirmation(self):
+        base=NOW-2000; target=NOW-1000
+        j,f=self.signed(base);self.ingest(j,f)
+        next_cat=catalog(target,"org.example.next")
+        patch={"repo":{"timestamp":target},"packages":{"org.example.app":None,
+               "org.example.next":next_cat["packages"]["org.example.next"]}}
+        j,f=self.signed(target,next_cat,base=base,patch=patch)
+        r=cs.ingest(self.db,"one",self.classes,j,f,NOW,diff=True)
+        self.assertEqual(r["status"],"accepted")
+        self.assertEqual(cs.search(self.db,"example next",NOW)[0]["package"],"org.example.next")
+        self.assertEqual(cs.search(self.db,"example app",NOW),[])
+        f.write_bytes(json.dumps(next_cat).encode())
+        self.assertEqual(self.ingest(j,f)["status"],"unchanged")
+        with cs.connection(self.db) as d:
+            row=d.execute("SELECT raw_sha,kind FROM snapshots").fetchone()
+            self.assertEqual(row[1],"diff")
+            self.assertNotEqual(row[0],d.execute("SELECT index_sha FROM sources").fetchone()[0])
+    def test_diff_conflicting_full_confirmation(self):
+        base=NOW-2000;target=NOW-1000
+        j,f=self.signed(base);self.ingest(j,f)
+        full=catalog(target)
+        patch={"repo":{"timestamp":target},"packages":{"org.example.app":{"metadata":{"flag":True}}}}
+        j,f=self.signed(target,full,base=base,patch=patch)
+        cs.ingest(self.db,"one",self.classes,j,f,NOW,diff=True)
+        f.write_bytes(json.dumps(full).encode())
+        with self.assertRaises(cp.Rejected):self.ingest(j,f)
+        self.assertEqual(cs.status(self.db,NOW)[0]["timestamp"],target)
+    def test_diff_tampered_bytes_preserve_baseline(self):
+        base=NOW-2000; target=NOW-1000
+        j,f=self.signed(base);self.ingest(j,f)
+        j,f=self.signed(target,base=base,patch={"repo":{"timestamp":target}})
+        f.write_bytes(f.read_bytes()+b" ")
+        with self.assertRaises(cp.Rejected):cs.ingest(self.db,"one",self.classes,j,f,NOW,diff=True)
+        self.assertEqual(cs.status(self.db,NOW)[0]["timestamp"],base)
+    def test_diff_invalid_semantics_preserve_baseline(self):
+        base=NOW-2000; target=NOW-1000
+        j,f=self.signed(base);self.ingest(j,f)
+        j,f=self.signed(target,base=base,patch={"repo":{"timestamp":target},"packages":{"org.example.app":None}})
+        with self.assertRaises(cp.Rejected):cs.ingest(self.db,"one",self.classes,j,f,NOW,diff=True)
+        self.assertEqual(cs.status(self.db,NOW)[0]["timestamp"],base)
+    def test_diff_wrong_base(self):
+        j,f=self.signed(NOW-2000);self.ingest(j,f)
+        j,f=self.signed(NOW-1000,base=NOW-3000,patch={"repo":{"timestamp":NOW-1000}})
+        with self.assertRaises(cp.Rejected):cs.ingest(self.db,"one",self.classes,j,f,NOW,diff=True)
+    def test_diff_corrupt_base(self):
+        base=NOW-2000; target=NOW-1000
+        j,f=self.signed(base);self.ingest(j,f)
+        with cs.connection(self.db) as d:d.execute("UPDATE snapshots SET raw=?",(b"bad",))
+        j,f=self.signed(target,base=base,patch={"repo":{"timestamp":target}})
+        with self.assertRaises(cp.Rejected):cs.ingest(self.db,"one",self.classes,j,f,NOW,diff=True)
+    def test_merge_patch(self):
+        self.assertEqual(cs.merge_patch({"a":{"b":1,"c":2},"arr":[1,2]},
+               {"a":{"b":None,"d":3},"arr":[9]}),{"a":{"c":2,"d":3},"arr":[9]})
+    def test_search_localized_names_and_stale(self):
+        a=catalog(NOW-1000);a["packages"]["org.example.app"]["metadata"]["name"]={"en-US":"Signal Garden","de":"Garten"}
+        j,f=self.signed(NOW-1000,a);self.ingest(j,f)
+        self.assertEqual(cs.search(self.db,"sig gar",NOW)[0]["package"],"org.example.app")
+        self.assertEqual(cs.search(self.db,"garten",NOW+31*cp.DAY_MS)[0]["state"],"stale")
+        self.assertEqual(cs.search(self.db,'signal OR nonexistent',NOW),[])
+        self.assertEqual(cs.variants(self.db,"org.example.app")[0]["declared_signers"],[SIGNER])
+    def test_search_bad_input(self):
+        for q in ("", "***", "x "*13):
+            with self.subTest(q=q),self.assertRaises(cp.Rejected):cs.search(self.db,q,NOW)
+    def test_search_transaction_rollback(self):
+        j,f=self.signed(NOW-2000);self.ingest(j,f)
+        with cs.connection(self.db) as d:d.execute("CREATE TRIGGER fail_insert BEFORE INSERT ON releases BEGIN SELECT RAISE(ABORT,'test'); END")
+        j,f=self.signed(NOW-1000,catalog(NOW-1000,"org.example.next"))
+        with self.assertRaises(sqlite3.Error):self.ingest(j,f)
+        self.assertEqual(cs.search(self.db,"example app",NOW)[0]["package"],"org.example.app")
+        self.assertEqual(cs.search(self.db,"example next",NOW),[])
+    def test_old_schema_refused(self):
+        with cs.connection(self.db) as d:d.execute("PRAGMA user_version=1")
+        with self.assertRaises(cp.Rejected):cs.status(self.db,NOW)
     def test_private_workspace(self):
         self.path.chmod(0o755)
         try:

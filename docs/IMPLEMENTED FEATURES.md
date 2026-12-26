@@ -1,6 +1,6 @@
 # App Explorer — IMPLEMENTED FEATURES
 
-Document revision: rev.4 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:11:11+00:00 | Status: Documentation-only plan | Location: docs/IMPLEMENTED FEATURES.md
+Document revision: rev.5 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:18:04+00:00 | Status: Documentation-only plan | Location: docs/IMPLEMENTED FEATURES.md
 
 No application code, runtime, APK, repository sync, installation engine, integrated service or release has been verified. This is a documentation-only planning baseline. The separate App Store and APK Installer implementations are not App Explorer implementation evidence. Any subsequent feature entry must cite the exact revision, tests, supported platform and known gaps; distinguish source admission, build, installation, deployment and live behavior.
 
@@ -12,3 +12,6 @@ Host reference now verifies strict entry descriptor fields, duplicate JSON membe
 
 ## Checkpoint 03 — durable host catalog
 Explicit pin enrollment and persistent source timestamp/entry digest, SQLite atomic full-snapshot replacement, source-specific application and artifact records with declared signer sets, generic files isolated. 52/52 total local tests. 16 live signed entries, 13 authenticated full snapshots imported into an isolated development database, 6,623 source-package rows, 6,122 distinct package IDs, 19,605 release rows, 181 IDs with more than one declared signer set, one non-APK record; integrity_check ok and no foreign-key violations. Three expired sources refused. No APK artifact or signer itself inspected, no Android client, shipping search or release; no default activation.
+
+## Checkpoint 04 — incremental catalog and local search
+Host-only v2 SQLite reference: authenticated signed JSON merge patch applied atomically with package/release/generic-file rows and FTS5 index; verified base timestamp/local raw digest, target signed count and semantic validation, distinct full-index and reconstructed hashes. Same-timestamp full confirmation compares canonical JSON; conflicts rejected, not automatically repaired/quarantined. Localized names and package prefix search, freshness label, bounded variant lookup. 63 tests (12+22+29); 13 authenticated full snapshots reimported; 6,122 distinct IDs, 6,623 searchable rows, 19,605 release rows. 100 warm host searches: median 0.50 ms, p95 0.89 ms; not Android qualification. 18/20 original candidate signatures, five expired, two unverified. No publisher live diff transition, shipping application, installable APK, release or default enrollment. See CATALOG-SEARCH-EVIDENCE.md.

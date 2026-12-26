@@ -1,6 +1,6 @@
 # App Explorer — CHANGELOGS
 
-Document revision: rev.4 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:11:11+00:00 | Status: Documentation-only plan | Location: docs/CHANGELOGS.md
+Document revision: rev.5 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:18:04+00:00 | Status: Documentation-only plan | Location: docs/CHANGELOGS.md
 
 ## 2026-12-26 — planning baseline
 I establish the separate App Explorer product plan, native Android scope, 20-source qualification requirement, security model, signature features, roadmap, integration and testing requirements. This is documentation only; no implementation, upstream import, package, release or deployment.
@@ -13,3 +13,6 @@ Extended draft host verifier to authenticate full and diff catalog bytes, freshn
 
 ## 2026-12-26 — checkpoint 03
 Add private SQLite host reference store with explicit enrollment, persistent baseline, semantic identity validation, atomic replacement and generic-file isolation. 18 new tests, 52 total. No release.
+
+## 2026-12-26 — checkpoint 04
+Add host schema v2 authenticated merge-patch application and atomic FTS5 localized search; bounded source-specific variant lookup. 11 additional tests (63 total). 18 candidate signatures, 13 private imports. No release.

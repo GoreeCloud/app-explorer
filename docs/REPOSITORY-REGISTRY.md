@@ -1,6 +1,6 @@
 # App Explorer — REPOSITORY-REGISTRY
 
-Document revision: rev.4 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:11:11+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
+Document revision: rev.5 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:18:04+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
 
 I require precisely 20 independently qualified default-enabled discovery sources at initial release. The following is the prior plan's curated candidate order, not an audited popularity ranking, a live verification, or proof of a compatible endpoint.
 | # | Candidate | Intended coverage |
@@ -35,3 +35,6 @@ F-Droid, IzzyOnDroid, Guardian Project, Molly, SimpleX, KDE Stable, Cryptomator 
 
 ## Checkpoint 03
 16 pinned signed entries verified; 13 full catalog snapshots imported into private host test store. Briar joined NewPipe and Thunderbird as expired under provisional policy. Fedilab, MM20, FUTO, Session, SpiritCroc passed after generic non-APK support was added. Four pending: LibRetro, Fcitx 5, Funkwhale, Conversations & Ltt.rs. All 20 still require production source qualification, licensing, maintenance, APK samples and Android trust integration. No default activation. [Evidence](CATALOG-STORE-EVIDENCE.md).
+
+## Checkpoint 04
+Fcitx 5 plugin repository and Daniel Gultsch (Conversations & Ltt.rs) pinned signatures matched but expired under provisional freshness. LibRetro official directory lists legacy index-v1 and index.jar (2020), no v2 shown; Funkwhale entry fetch returned HTTP 502. 18/20 original signatures, 13 imported, five expired and two unverified; none fully qualified. All original candidates preliminarily investigated. Research seven replacement candidates if these cannot qualify; no silent expiry override. See CATALOG-SEARCH-EVIDENCE.md.

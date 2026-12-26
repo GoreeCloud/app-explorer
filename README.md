@@ -1,6 +1,6 @@
 # GoreeCloud App Explorer
 
-Document revision: rev.4 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:11:11+00:00 | Status: Documentation-only plan | Location: README.md
+Document revision: rev.5 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:18:04+00:00 | Status: Documentation-only plan | Location: README.md
 
 A native, decentralized Android client for discovering, verifying, downloading and managing third-party applications from F-Droid-compatible repositories. Target: 20 curated independently qualified sources enabled for discovery, optional developer release adapters, offline search, signer-aware updates and transparent provenance. Independent of GoreeCloud App Store. Kotlin + Jetpack Compose; GC UI and Material 3 Expressive. No required account, advertising or paywalls. No runnable application, APK, deployment or release yet. Apache-2.0 original work; no third-party code imported. See [roadmap](docs/ROADMAP.md), [planned features](docs/PLANNED%20FEATURES.md), [trust policy](docs/REPOSITORY-TRUST-POLICY.md) and [security](SECURITY.md).
 
@@ -12,3 +12,6 @@ After compiling EntryProbe, run `python3 tools/trust/catalog_probe.py build LOCA
 
 ## Private offline catalog store (development only)
 Create an owner-only working directory, compile EntryProbe as above, then run `python3 tools/trust/catalog_store.py PRIVATE_DIR/catalog.sqlite init`. Explicitly enroll a source using `enroll SOURCE_ID EXPECTED_SHA256_PIN`, import signed full snapshots using `ingest SOURCE_ID CLASSES ENTRY_JAR INDEX_JSON`, and inspect freshness with `status`. The store keeps raw authenticated bytes and separate package/version/signer rows per repository. No automatic pin rotation, no network download, no APK installation, no diff application. It is a host reference, not production Android code. Run `python3 tests/test_catalog_store.py`.
+
+## Incremental and offline discovery reference
+Development schema v2 requires a new private database (v1 is refused; no migration or deletion). Rebuild using independently authenticated full snapshots. Apply an authenticated publisher diff with `ingest SOURCE_ID CLASSES ENTRY_JAR DIFF_JSON --diff` only when its signed base timestamp matches the stored snapshot. Inspect via `search QUERY` (localized names and IDs; maximum 30 default rows) or `variants PACKAGE_ID` (up to 500 source-specific release rows). Signed full hash and reconstructed local snapshot hash are distinct. No live publisher diff transition tested yet. Search results are untrusted display metadata, not verified APKs. No Android app or release.
