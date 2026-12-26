@@ -1,6 +1,6 @@
 # App Explorer — ARCHITECTURE
 
-Document revision: rev.8 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:36:47+00:00 | Status: Documentation-only plan | Location: docs/ARCHITECTURE.md
+Document revision: rev.9 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:47:25+00:00 | Status: Documentation-only plan | Location: docs/ARCHITECTURE.md
 
 I require native modular local-first architecture: Compose UI -> domain use cases/policy -> catalog sync, trust, search, download, install/update engines -> local persistence and adapters -> external repositories/Android APIs/optional ecosystem. Android app: Kotlin coroutines/Flow, Room/SQLite FTS, OkHttp, kotlinx serialization, WorkManager, Coil, DataStore, Keystore, Hilt, qualified apksig and PackageInstaller. Pin dependencies after audit, not here. First-party engine feasibility in Codi must be assessed against actual language/toolchain capabilities; retain Kotlin platform boundary and qualify temporary fallback (Go relay candidate) with reason and migration criteria. No mandatory backend. Optional relay SQLite/PostgreSQL, OCI packaging; platform adapters versioned and least privilege.
 Repository layout planned: app/android; core/catalog,database,networking,repositories,search,security,downloads,installation,updates,compatibility,design; features/discover,explore,details,library,sources,trust-passport,app-packs,settings,support; adapters/fdroid,github,gitlab,forgejo,direct; integrations; services/catalog-relay; cli; tests; benchmarks; docs. Modules depend on contracts, not UI or secret-bearing adapters. Source Fusion groups package identities but never collapses distinct signers or variants. Persist jobs transactionally and reconcile Android results. Use typed state, bounded parsing, cancellable operations and structured errors; no cross-profile leakage.
@@ -24,3 +24,6 @@ Checkpoint 06: host SDK verifier and receipt reference only. Codi exact main fec
 
 ## Checkpoint 07
 Host development SQLite schema v3 adds source_holds and sentinel_events atomically; explicit v2 migration validated on separately copied private store, original preserved. Catalog gate checks hold in SQL and rechecks baseline around acquisition/inspection. Fixed source+pin origin allowlist for two sources; curl and established Android SDK tools, no custom cryptography. Receipt-only ephemeral downloads. Permission Delta validates shape and compares locally trusted receipts, not portable authenticated tokens. Codi/Android bridge remains unqualified; no proven missing Codi capability or permanent exception. Production migration and concurrent install policy pending.
+
+## Checkpoint 08
+Host fixed origin registry expanded from two to 15. Source Fusion and Update Guard bounded read-only catalog query (2,000 rows, fail rather than truncate), source state and signer sets. Local unsigned receipts are advisory baseline only. No native bridge, installed inventory, platform compatibility or release.

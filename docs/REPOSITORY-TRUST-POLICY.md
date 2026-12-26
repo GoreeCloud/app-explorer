@@ -1,6 +1,6 @@
 # App Explorer — REPOSITORY-TRUST-POLICY
 
-Document revision: rev.8 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:36:47+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-TRUST-POLICY.md
+Document revision: rev.9 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:47:25+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-TRUST-POLICY.md
 
 I distinguish repository identity, catalog authenticity, artifact hash, APK signer/lineage, publisher identity and software behavior. Default discovery is not blanket update or installation trust. Enroll independent fingerprint, authenticate entry/index-v2 and delta hash chains, atomically stage verified snapshots, enforce monotonic freshness/rollback policy, retain last verified state with stale label; isolate legacy v1 compatibility. Trust rotation requires authenticated policy/evidence and explicit consent, never automatic reset. Signed metadata can still describe malicious apps. Mirror failover only within verified metadata/origin policy; quarantine suspicious repositories; existing cached data cannot authorize stale unverified updates. Store evidence timestamps, source, algorithms, key IDs and reason codes; unknown/partial evidence must be visible. Negative fixtures: wrong key, stale/replayed index, corrupt delta, mismatched hash, hostile URL/redirect, truncation, key rotation, clock skew, same package different signer. No default candidates activated until qualified.
 
@@ -23,3 +23,6 @@ Checkpoint 06: artifact evidence includes pinned catalog digest and expiry, rech
 
 ## Checkpoint 07
 Explicit known source and pin bound to reviewed HTTPS origin set. Only selected delivery failures permit fallback; no redirects or proxy use in host probe. Completed size/hash contradiction holds source; no fallback after such contradiction. Held sources refuse normal ingestion/artifact evidence and show held search state. Explicit operator recovery requires fresh pinned full catalog, no rollback and no pin change. Recovery does not itself prove endpoint repair. Local event history not tamper-resistant; metadata/signature/SDK failures do not yet all auto-hold; no installation transaction.
+
+## Checkpoint 08
+15 fixed provisional source/pin origin sets. Different source, even with matching signer, requires review. Different signer or pin, held/non-fresh source, equal/lower version or same artifact blocked. No lineage or compatibility inference. c:geo incomplete transfer refused without hold; no relaxation of timeout or integrity requirements.

@@ -1,6 +1,6 @@
 # App Explorer — IMPLEMENTED FEATURES
 
-Document revision: rev.8 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:36:47+00:00 | Status: Documentation-only plan | Location: docs/IMPLEMENTED FEATURES.md
+Document revision: rev.9 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:47:25+00:00 | Status: Documentation-only plan | Location: docs/IMPLEMENTED FEATURES.md
 
 No application code, runtime, APK, repository sync, installation engine, integrated service or release has been verified. This is a documentation-only planning baseline. The separate App Store and APK Installer implementations are not App Explorer implementation evidence. Any subsequent feature entry must cite the exact revision, tests, supported platform and known gaps; distinguish source admission, build, installation, deployment and live behavior.
 
@@ -23,3 +23,6 @@ Checkpoint 06: one actual APK sample from each of the 15 provisional default sou
 
 ## Checkpoint 07
 Host schema v3 with durable repository holds and local event history, explicit full-catalog recovery, held search labels and refusal of normal ingest/APK inspection. Bounded origin-bound artifact acquisition for F-Droid and Guardian with approved fallback on selected delivery failures; completed wrong-size/digest responses hold source. Real Guardian mirror HTTP 404 → primary 200 → verified artifact; manual hold and full recovery demonstrated on migrated copy. Permission Delta compares same package/source/pin/signer set and higher version with distinct hash, preserves unknowns and qualifiers. Three real APK version-pair comparisons passed; Tiny Music Player v2→v3 added READ_EXTERNAL_STORAGE. 101/101 local tests, 21 additional. No production app, source activation, install or release. [Evidence](SENTINEL-DELTA-EVIDENCE.md).
+
+## Checkpoint 08
+All 15 provisional source/pin origin sets configured. Live fresh acquisition 14/15 after SimpleX retry; c:geo retry timed out, no hold, prior 15 sample checks retained. Source Fusion groups declared signer sets and preserves origins; Update Guard rejects non-higher versions, same artifact, source/pin/signer changes, held or non-fresh source. Eligible candidates still require actual APK verification. Real Kvaesitso and Tiny Music Player examples; 112/112 local tests (11 added). No install, release or production qualification.

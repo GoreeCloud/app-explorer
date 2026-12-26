@@ -16,11 +16,21 @@ import catalog_store as cs
 
 # Explicitly reviewed publisher origins; never use URL from catalog metadata.
 ORIGINS = {
-    "Guardian": ("b7c2eefd8dac7806af67dfcd92eb18126bc08312a7f2d6f3862e46013c7a6135",
-                 ("https://guardianproject.github.io/fdroid-repo/fdroid/repo",
-                  "https://guardianproject.info/fdroid/repo")),
-    "FDroid": ("43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab",
-               ("https://f-droid.org/repo",)),
+    'Bitwarden': ('bc54ea6fd1cd5175bcccc47c561c5726e1c3ed7e686b6db4b18bac843a3efe6c', ('https://mobileapp.bitwarden.com/fdroid/repo',)),
+    'Cryptomator': ('f7c3ec3b0d588d3cb52983e9eb1a7421c93d4339a286398e71d7b651e8d8ecdd', ('https://static.cryptomator.org/android/fdroid/repo',)),
+    'FDroid': ('43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab', ('https://f-droid.org/repo',)),
+    'FUTO': ('39d47869d29cbfce4691d9f7e6946a7b6d7e6ff4883497e6e675744ecdfa6d6d', ('https://app.futo.org/fdroid/repo',)),
+    'Fedilab': ('11f0a69910a4280e2cd3ccc3146337d006be539b18e1a9feace15ff757a94feb', ('https://fdroid.fedilab.app/repo',)),
+    'Guardian': ('b7c2eefd8dac7806af67dfcd92eb18126bc08312a7f2d6f3862e46013c7a6135', ('https://guardianproject.github.io/fdroid-repo/fdroid/repo', 'https://guardianproject.info/fdroid/repo')),
+    'IzzyOnDroid': ('3bf0d6abfeae2f401707b6d966be743bf0eee49c2561b9ba39073711f628937a', ('https://apt.izzysoft.de/fdroid/repo',)),
+    'KDE': ('13784ba6c80ff4e2181e55c56f961eed5844cea16870d3b38d58780b85e1158f', ('https://cdn.kde.org/android/stable-releases/fdroid/repo',)),
+    'MM20': ('156fbab952f6996415f198f3f29628d24b30e725b0f07a2b49c3a9b5161eee1a', ('https://fdroid.mm20.de/repo',)),
+    'Molly': ('3b7e93b1fe32c6e35a93d6ddfc5afbeb1239a7c6ea6af20ff33ed53cdc38b04a', ('https://molly.im/fdroid/repo',)),
+    'Session': ('db0e5297eb65cc22d6bd93c869943bdcfcb6a07dc69a48a0dd8c7ba698ec04e6', ('https://fdroid.getsession.org/fdroid/repo',)),
+    'SimpleX': ('9f358ff284d1f71656a2bfaf0e005deae6aa14143720e089f11ff2ddcfeb01ba', ('https://app.simplex.chat/fdroid/repo',)),
+    'SpiritCroc': ('6612ade7e93174a589cf5ba26ed3ab28231a789640546c8f30375ef045bc9242', ('https://s2.spiritcroc.de/fdroid/repo',)),
+    'cgeo': ('370bb4d550c391d5dccb6c81fd82fda4892964764e085a09b7e075e9bad5ed98', ('https://fdroid.cgeo.org/fdroid/repo',)),
+    'microG': ('9bd06727e62796c0130eb6dab39b73157451582cbd138e86c468acc395d14165', ('https://microg.org/fdroid/repo',)),
 }
 MAX_TRANSFER = 128 * 1024 * 1024
 

@@ -1,6 +1,6 @@
 # App Explorer — CHANGELOGS
 
-Document revision: rev.8 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:36:47+00:00 | Status: Documentation-only plan | Location: docs/CHANGELOGS.md
+Document revision: rev.9 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:47:25+00:00 | Status: Documentation-only plan | Location: docs/CHANGELOGS.md
 
 ## 2026-12-26 — planning baseline
 I establish the separate App Explorer product plan, native Android scope, 20-source qualification requirement, security model, signature features, roadmap, integration and testing requirements. This is documentation only; no implementation, upstream import, package, release or deployment.
@@ -24,3 +24,6 @@ Checkpoint 06: structured local Trust Passport receipts and actual samples from 
 
 ## 2026-12-26 — checkpoint 07
 Add transactional development v2→v3 migration, source holds/recovery, fixed-origin ephemeral APK acquisition, live Guardian fallback and permission comparison with three live version pairs. 21 additional local tests (101 total). No release.
+
+## 2026-12-26 — checkpoint 08
+Expand fixed origin sets to 15, add signer-separated Source Fusion and conservative Update Guard advisory, 11 additional tests (112 total). 14 fresh acquisitions, one transfer timeout. No release.

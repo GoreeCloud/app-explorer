@@ -1,6 +1,6 @@
 # App Explorer — KNOWN-ISSUES
 
-Document revision: rev.8 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:36:47+00:00 | Status: Documentation-only plan | Location: docs/KNOWN-ISSUES.md
+Document revision: rev.9 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:47:25+00:00 | Status: Documentation-only plan | Location: docs/KNOWN-ISSUES.md
 
 Open planning gaps: 20 candidate endpoints/fingerprints/live signed indexes unverified; no authoritative popularity ranking; some candidates may not qualify; current Android distribution and update restrictions require confirmation; exact upstream code and license audits pending; APK Installer shared contracts and CI/device maturity require verification; GC UI/MIPS/Codi capability and adapter qualification pending; no implemented app, benchmark, integration, release, deployment or final brand assets. Preserve and track via the project work register; never mark these done without evidence.
 
@@ -17,3 +17,5 @@ Checkpoint 05: target 15, not 20; former seven candidates optional research. All
 Checkpoint 06: Guardian mirror 404 mitigated manually; automatic failover and quarantine not implemented. Two permission parser gaps fixed with SDK qualifier tests. Seven missing license and two missing source links are unresolved. Samples not latest/device coverage; no split/rotation, hostile-parser sandbox or bounded streaming tool output. No production trust, Android app, or release.
 
 Checkpoint 07: only two of fifteen sources have approved host fetch origin sets. Recovery authenticates catalog but cannot prove mirror repaired; automatic hold limited to completed size/digest contradictions, not every metadata/signature/SDK rejection. No per-endpoint suppression, network sandbox/DNS pinning, automatic event retention policy, variant hold labels or production install lock. Local receipts are unsigned; Permission Delta observes static declarations, not runtime behavior or signer rotation. License/maintenance audit, live publisher diff, native bridge and all production qualification remain open.
+
+Checkpoint 08: 15 host origin sets supersede two-source limitation; 14 new acquisitions passed, c:geo timed out despite HTTP 200, earlier verified sample retained. No persistent download manager/resume, full endpoint recovery, portable receipt auth, actual installed-app inventory, signer rotation, device compatibility, native UI, Codi bridge or production qualification. Exact source/license audits and live publisher diff pending.

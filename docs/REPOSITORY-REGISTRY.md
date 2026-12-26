@@ -1,6 +1,6 @@
 # App Explorer — REPOSITORY-REGISTRY
 
-Document revision: rev.8 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:36:47+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
+Document revision: rev.9 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:47:25+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
 
 Founder revision 2026-12-26: I require precisely 15 independently qualified default-enabled discovery sources at initial release (supersedes earlier 20). The provisional list below reflects successful host catalog import, not popularity rank or production trust enrollment.
 | # | Provisional default candidate | Intended coverage |
@@ -41,3 +41,6 @@ Checkpoint 06: 15/15 provisional sources have one actual APK identity sample ver
 
 ## Checkpoint 07
 All fifteen provisional sources retain authenticated catalog and sample evidence. Host automatic origin-bound acquisition only for F-Droid and Guardian; live Guardian Pages 404 fallback to documented primary passed. No arbitrary metadata URL used and no other endpoints automatically added. Zero production-qualified defaults. [Evidence](SENTINEL-DELTA-EVIDENCE.md).
+
+## Checkpoint 08
+15/15 provisional host origin sets configured, 14/15 new acquisition receipts passed; SimpleX bounded retry passed, c:geo HTTP 200 transfer timeout (curl 28), no hold. Prior APK sample checks 15/15 preserved. No production activation. [Evidence](ORIGIN-UPDATE-GUARD-EVIDENCE.md).
