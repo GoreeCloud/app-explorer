@@ -1,6 +1,6 @@
 # App Explorer — KNOWN-ISSUES
 
-Document revision: rev.7 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:26:11+00:00 | Status: Documentation-only plan | Location: docs/KNOWN-ISSUES.md
+Document revision: rev.8 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:36:47+00:00 | Status: Documentation-only plan | Location: docs/KNOWN-ISSUES.md
 
 Open planning gaps: 20 candidate endpoints/fingerprints/live signed indexes unverified; no authoritative popularity ranking; some candidates may not qualify; current Android distribution and update restrictions require confirmation; exact upstream code and license audits pending; APK Installer shared contracts and CI/device maturity require verification; GC UI/MIPS/Codi capability and adapter qualification pending; no implemented app, benchmark, integration, release, deployment or final brand assets. Preserve and track via the project work register; never mark these done without evidence.
 
@@ -15,3 +15,5 @@ Checkpoint 04: v1 development store refused by v2, no production migration; old 
 Checkpoint 05: target 15, not 20; former seven candidates optional research. All 15 provisional catalogs imported, zero fully qualified defaults. Only one APK verified end-to-end; remaining per-source samples, licensing, maintenance, Android compatibility, Codi bridge, live diff and recovery remain open. Host SDK CLI parsing is reference only, no production parser sandbox or Android consent/installation.
 
 Checkpoint 06: Guardian mirror 404 mitigated manually; automatic failover and quarantine not implemented. Two permission parser gaps fixed with SDK qualifier tests. Seven missing license and two missing source links are unresolved. Samples not latest/device coverage; no split/rotation, hostile-parser sandbox or bounded streaming tool output. No production trust, Android app, or release.
+
+Checkpoint 07: only two of fifteen sources have approved host fetch origin sets. Recovery authenticates catalog but cannot prove mirror repaired; automatic hold limited to completed size/digest contradictions, not every metadata/signature/SDK rejection. No per-endpoint suppression, network sandbox/DNS pinning, automatic event retention policy, variant hold labels or production install lock. Local receipts are unsigned; Permission Delta observes static declarations, not runtime behavior or signer rotation. License/maintenance audit, live publisher diff, native bridge and all production qualification remain open.

@@ -46,7 +46,15 @@ CREATE TABLE non_apk_files (
 );
 CREATE INDEX package_lookup ON packages(package);
 CREATE VIRTUAL TABLE app_search USING fts5(source UNINDEXED, package, names, tokenize='unicode61');
-PRAGMA user_version=2;
+CREATE TABLE source_holds (
+ source TEXT PRIMARY KEY REFERENCES sources(id), reason TEXT NOT NULL,
+ observed_at INTEGER NOT NULL
+);
+CREATE TABLE sentinel_events (
+ id INTEGER PRIMARY KEY, source TEXT NOT NULL REFERENCES sources(id),
+ event TEXT NOT NULL, reason TEXT NOT NULL, observed_at INTEGER NOT NULL
+);
+PRAGMA user_version=3;
 """
 
 def check_path(path, create=False):
@@ -79,7 +87,7 @@ def connection(path, initialize=False):
         db.execute("PRAGMA foreign_keys=ON")
         db.execute("PRAGMA synchronous=FULL")
         if not initialize:
-            cp.require(db.execute("PRAGMA user_version").fetchone()[0] == 2,
+            cp.require(db.execute("PRAGMA user_version").fetchone()[0] == 3,
                        "unsupported database version")
         yield db
     finally:
@@ -94,6 +102,34 @@ def transaction(db):
     except BaseException:
         db.execute("ROLLBACK")
         raise
+
+def migrate_v2(path):
+    # Explicit host migration; caller preserves a verified backup first.
+    with connection(path, initialize=True) as db, transaction(db):
+        cp.require(db.execute("PRAGMA user_version").fetchone()[0]==2,"expected v2")
+        db.execute("CREATE TABLE source_holds (source TEXT PRIMARY KEY REFERENCES sources(id), reason TEXT NOT NULL, observed_at INTEGER NOT NULL)")
+        db.execute("CREATE TABLE sentinel_events (id INTEGER PRIMARY KEY, source TEXT NOT NULL REFERENCES sources(id), event TEXT NOT NULL, reason TEXT NOT NULL, observed_at INTEGER NOT NULL)")
+        db.execute("PRAGMA user_version=3")
+        cp.require(db.execute("PRAGMA integrity_check").fetchone()==("ok",),"database integrity")
+        cp.require(not db.execute("PRAGMA foreign_key_check").fetchall(),"foreign key integrity")
+
+HOLD_REASONS = frozenset(("artifact_digest_mismatch","artifact_size_mismatch","operator_review"))
+
+def hold(path, source, reason, now_ms):
+    cp.require(reason in HOLD_REASONS,"unknown hold reason")
+    cp.integer(now_ms,1,cp.MAX_INT)
+    with connection(path) as db, transaction(db):
+        cp.require(db.execute("SELECT 1 FROM sources WHERE id=?",(source,)).fetchone() is not None,"source not enrolled")
+        db.execute("INSERT INTO source_holds VALUES (?,?,?) ON CONFLICT(source) DO NOTHING",(source,reason,now_ms))
+        db.execute("INSERT INTO sentinel_events(source,event,reason,observed_at) VALUES (?,'hold',?,?)",(source,reason,now_ms))
+
+def held(db,source):
+    return db.execute("SELECT reason FROM source_holds WHERE source=?",(source,)).fetchone()
+
+def clear_verified_hold(db,source,now_ms):
+    cp.require(held(db,source) is not None,"source not held")
+    db.execute("DELETE FROM source_holds WHERE source=?",(source,))
+    db.execute("INSERT INTO sentinel_events(source,event,reason,observed_at) VALUES (?,'recovery','verified_full_catalog',?)",(source,now_ms))
 
 def enroll(path, source, pin):
     cp.require(isinstance(source,str) and ID.fullmatch(source), "invalid source ID")
@@ -205,11 +241,14 @@ def search_names(raw, packages):
                    if isinstance(v,str)]
         yield package," ".join(names)
 
-def ingest(path, source, classes, jar, artifact, now_ms, max_days=30, diff=False):
+def ingest(path, source, classes, jar, artifact, now_ms, max_days=30, diff=False, recover=False):
     with connection(path) as db, transaction(db):
         old=db.execute("SELECT pin,timestamp,entry_sha,index_sha FROM sources WHERE id=?",
                        (source,)).fetchone()
         cp.require(old is not None,"source not enrolled")
+        quarantine=held(db,source)
+        cp.require((recover and quarantine is not None and not diff) or
+                   (not recover and quarantine is None),"source held or invalid recovery")
         pin,prev,prev_sha,prev_index=old
         proc=subprocess.run(["java","-Xmx128m","-cp",str(classes),
                              "org.goreecloud.appexplorer.tools.EntryProbe",str(jar),pin,
@@ -240,6 +279,8 @@ def ingest(path, source, classes, jar, artifact, now_ms, max_days=30, diff=False
             cp.require(canonical(strict_json(existing[0]))==canonical(strict_json(raw)),"reconstruction mismatch")
             # A full verification can confirm a reconstructed snapshot, but do not
             # silently overwrite the existing baseline at the same timestamp.
+            if recover:
+                clear_verified_hold(db,source,now_ms)
             return {"source":source,"status":"unchanged","timestamp":ts,
                     "packages":len(packages),"releases":len(releases),"non_apk":len(non_apk)}
         db.execute("DELETE FROM app_search WHERE source=?", (source,))
@@ -260,16 +301,18 @@ def ingest(path, source, classes, jar, artifact, now_ms, max_days=30, diff=False
         db.execute("UPDATE sources SET timestamp=?,entry_sha=?,index_sha=?,expires=?,"
                    "package_count=?,release_count=? WHERE id=?",
                    (ts,entry_sha,desc["sha256"],ts+limit*cp.DAY_MS,len(packages),len(releases),source))
+        if recover:
+            clear_verified_hold(db,source,now_ms)
         return {"source":source,"status":"accepted","timestamp":ts,
                 "packages":len(packages),"releases":len(releases),"non_apk":len(non_apk)}
 
 def status(path, now_ms):
     with connection(path) as db:
         return [{"source":r[0],"timestamp":r[1],"packages":r[2],"releases":r[3],
-                 "state":"empty" if r[1] is None else "stale" if now_ms>r[4]
+                 "state":"held" if r[5] is not None else "empty" if r[1] is None else "stale" if now_ms>r[4]
                  else "future" if r[1]>now_ms+300_000 else "cached"}
-                for r in db.execute("SELECT id,timestamp,package_count,release_count,expires "
-                                    "FROM sources ORDER BY id")]
+                for r in db.execute("SELECT s.id,s.timestamp,s.package_count,s.release_count,s.expires,h.reason "
+                                    "FROM sources s LEFT JOIN source_holds h ON h.source=s.id ORDER BY s.id")]
 
 def search(path, query, now_ms, limit=30):
     cp.require(isinstance(query,str) and 0<len(query)<=256,"invalid search query")
@@ -279,8 +322,8 @@ def search(path, query, now_ms, limit=30):
     expression=" AND ".join('"'+term+'"*' for term in terms)
     with connection(path) as db:
         rows=db.execute("""SELECT a.source,a.package,a.names,
-            CASE WHEN s.expires<? THEN 'stale' WHEN s.timestamp>? THEN 'future' ELSE 'cached' END
-            FROM app_search a JOIN sources s ON a.source=s.id
+            CASE WHEN h.reason IS NOT NULL THEN 'held' WHEN s.expires<? THEN 'stale' WHEN s.timestamp>? THEN 'future' ELSE 'cached' END
+            FROM app_search a JOIN sources s ON a.source=s.id LEFT JOIN source_holds h ON h.source=s.id
             WHERE app_search MATCH ? ORDER BY bm25(app_search),a.package,a.source LIMIT ?""",
             (now_ms,now_ms+300000,expression,limit))
         return [{"source":r[0],"package":r[1],"names":r[2],"state":r[3]} for r in rows]
@@ -299,10 +342,13 @@ def main():
     p.add_argument("database",type=Path)
     sub=p.add_subparsers(dest="command",required=True)
     sub.add_parser("init")
+    sub.add_parser("migrate-v2")
     en=sub.add_parser("enroll");en.add_argument("source");en.add_argument("pin")
     ing=sub.add_parser("ingest");ing.add_argument("source");ing.add_argument("classes",type=Path)
     ing.add_argument("jar",type=Path);ing.add_argument("artifact",type=Path)
     ing.add_argument("--diff",action="store_true")
+    ing.add_argument("--recover",action="store_true")
+    h=sub.add_parser("hold");h.add_argument("source")
     sub.add_parser("status")
     se=sub.add_parser("search");se.add_argument("query")
     va=sub.add_parser("variants");va.add_argument("package")
@@ -310,8 +356,10 @@ def main():
     now=time.time_ns()//1_000_000
     try:
         if a.command=="init":init(a.database);result={"status":"initialized"}
+        elif a.command=="migrate-v2":migrate_v2(a.database);result={"status":"migrated"}
+        elif a.command=="hold":hold(a.database,a.source,"operator_review",now);result={"status":"held"}
         elif a.command=="enroll":enroll(a.database,a.source,a.pin);result={"status":"enrolled"}
-        elif a.command=="ingest":result=ingest(a.database,a.source,a.classes,a.jar,a.artifact,now,diff=a.diff)
+        elif a.command=="ingest":result=ingest(a.database,a.source,a.classes,a.jar,a.artifact,now,diff=a.diff,recover=a.recover)
         elif a.command=="search":result=search(a.database,a.query,now)
         elif a.command=="variants":result=variants(a.database,a.package)
         else:result=status(a.database,now)

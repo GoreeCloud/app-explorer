@@ -1,6 +1,6 @@
 # GoreeCloud App Explorer
 
-Document revision: rev.7 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:26:11+00:00 | Status: Documentation-only plan | Location: README.md
+Document revision: rev.8 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:36:47+00:00 | Status: Documentation-only plan | Location: README.md
 
 A native, decentralized Android client for discovering, verifying, downloading and managing third-party applications from F-Droid-compatible repositories. Target: 15 curated independently qualified sources enabled for discovery, optional developer release adapters, offline search, signer-aware updates and transparent provenance. Independent of GoreeCloud App Store. Kotlin + Jetpack Compose; GC UI and Material 3 Expressive. No required account, advertising or paywalls. No runnable application, APK, deployment or release yet. Apache-2.0 original work; no third-party code imported. See [roadmap](docs/ROADMAP.md), [planned features](docs/PLANNED%20FEATURES.md), [trust policy](docs/REPOSITORY-TRUST-POLICY.md) and [security](SECURITY.md).
 
@@ -20,3 +20,6 @@ Development schema v2 requires a new private database (v1 is refused; no migrati
 Use `python3 tools/trust/apk_probe.py DATABASE SOURCE PACKAGE SHA256 APK SDK_BUILD_TOOLS`. Verifies fresh catalog lookup, exact size/digest, Android SDK apksigner verification and declared signer set, and AAPT2 package/version identity on an isolated private copy. No installation or execution; host reference only.
 
 The development APK verifier now emits a versioned local Trust Passport receipt bound to the catalog revision and expiry, actual APK identity and observed permission qualifiers. See [evidence](docs/TRUST-PASSPORT-EVIDENCE.md). It does not authorize installation.
+
+## Repository Sentinel and Permission Delta (host reference)
+New scratch stores use schema v3. Preserve a verified v2 backup before explicit `catalog_store.py DATABASE migrate-v2`. Use `hold SOURCE` and `ingest SOURCE CLASSES ENTRY_JAR INDEX_JSON --recover` only after operator review; a fresh authenticated full catalog is required, not proof of endpoint repair. `source_fetch.py DATABASE SOURCE PACKAGE SHA256 SDK_BUILD_TOOLS` supports the two explicitly bound sources (F-Droid and Guardian); temporary fallback only, size/digest mismatch holds the source. `permission_delta.py BEFORE_RECEIPT AFTER_RECEIPT` compares trusted local observations, never authorizes installation. [Evidence](docs/SENTINEL-DELTA-EVIDENCE.md).

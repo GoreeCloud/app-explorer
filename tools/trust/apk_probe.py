@@ -51,7 +51,8 @@ def catalog_row(db, source, package, sha, now_ms):
                                 s.pin,s.entry_sha,s.index_sha,b.raw_sha,b.kind
                          FROM releases r JOIN sources s ON s.id=r.source
                          JOIN snapshots b ON b.source=s.id
-                         WHERE r.source=? AND r.package=? AND r.sha=?""",
+                         WHERE r.source=? AND r.package=? AND r.sha=?
+                         AND NOT EXISTS (SELECT 1 FROM source_holds h WHERE h.source=s.id)""",
                        (source,package,sha)).fetchone()
     cp.require(r is not None,"artifact not in catalog")
     vc,size,declared,ts,expires,pin,entry,index,raw,kind=r

@@ -1,6 +1,6 @@
 # App Explorer — CHANGELOGS
 
-Document revision: rev.7 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:26:11+00:00 | Status: Documentation-only plan | Location: docs/CHANGELOGS.md
+Document revision: rev.8 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:36:47+00:00 | Status: Documentation-only plan | Location: docs/CHANGELOGS.md
 
 ## 2026-12-26 — planning baseline
 I establish the separate App Explorer product plan, native Android scope, 20-source qualification requirement, security model, signature features, roadmap, integration and testing requirements. This is documentation only; no implementation, upstream import, package, release or deployment.
@@ -21,3 +21,6 @@ Add host schema v2 authenticated merge-patch application and atomic FTS5 localiz
 Founder changes defaults from 20 to 15. Add microG and Bitwarden catalog evidence, revise candidate lineup and add host APK identity probe with six parser tests. One real sample verified, modified bytes rejected. No release.
 
 Checkpoint 06: structured local Trust Passport receipts and actual samples from all fifteen provisional sources; 11 added tests (80 total). No release.
+
+## 2026-12-26 — checkpoint 07
+Add transactional development v2→v3 migration, source holds/recovery, fixed-origin ephemeral APK acquisition, live Guardian fallback and permission comparison with three live version pairs. 21 additional local tests (101 total). No release.

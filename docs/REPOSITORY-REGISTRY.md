@@ -1,6 +1,6 @@
 # App Explorer — REPOSITORY-REGISTRY
 
-Document revision: rev.7 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:26:11+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
+Document revision: rev.8 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:36:47+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
 
 Founder revision 2026-12-26: I require precisely 15 independently qualified default-enabled discovery sources at initial release (supersedes earlier 20). The provisional list below reflects successful host catalog import, not popularity rank or production trust enrollment.
 | # | Provisional default candidate | Intended coverage |
@@ -38,3 +38,6 @@ Fcitx 5 plugin repository and Daniel Gultsch (Conversations & Ltt.rs) pinned sig
 15 defaults, no upper limit on separately qualified optional discovery sources. Original candidates excluded from current default lineup: NewPipe, Thunderbird, Briar, Fcitx 5, Conversations & Ltt.rs (expired), LibRetro (legacy), Funkwhale (failed fetch). Retain historical evidence and allow later optional qualification. microG and Bitwarden both passed independently pinned entry, exact catalog bytes, freshness, semantic import; all 15 provisional catalogs now imported in private host store. microG OS/signature-spoofing compatibility, FUTO/source-available classifications, Bitwarden and Cryptomator licensing/feature boundaries still require review. Zero production-qualified defaults. [Evidence](DEFAULT-SOURCES-15-EVIDENCE.md).
 
 Checkpoint 06: 15/15 provisional sources have one actual APK identity sample verified. Guardian Pages returned 404; manually retried documented primary origin successfully. Seven app rows lack declared license, two lack sourceCode. No source fully production-qualified. [Evidence](TRUST-PASSPORT-EVIDENCE.md).
+
+## Checkpoint 07
+All fifteen provisional sources retain authenticated catalog and sample evidence. Host automatic origin-bound acquisition only for F-Droid and Guardian; live Guardian Pages 404 fallback to documented primary passed. No arbitrary metadata URL used and no other endpoints automatically added. Zero production-qualified defaults. [Evidence](SENTINEL-DELTA-EVIDENCE.md).

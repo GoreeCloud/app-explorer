@@ -7,4 +7,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - run: java -version && javac -version && python3 tests/test_entry_probe.py && python3 tests/test_catalog_probe.py && python3 tests/test_catalog_store.py && python3 tests/test_apk_probe.py
+      - run: java -version && javac -version && python3 tests/test_entry_probe.py && python3 tests/test_catalog_probe.py && python3 tests/test_catalog_store.py && python3 tests/test_apk_probe.py && python3 tests/test_sentinel.py

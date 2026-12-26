@@ -1,6 +1,6 @@
 # App Explorer — SIGNATURE-FEATURES
 
-Document revision: rev.2 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:26:11+00:00 | Status: Documentation-only plan | Location: docs/SIGNATURE-FEATURES.md
+Document revision: rev.3 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:36:47+00:00 | Status: Documentation-only plan | Location: docs/SIGNATURE-FEATURES.md
 
 I will develop twelve signature capabilities:
 1. Application Trust Passport: independent repository, artifact, publisher, signer, reproducibility, permissions and vulnerability evidence; never a misleading single safety score.
@@ -18,3 +18,6 @@ I will develop twelve signature capabilities:
 Acceptance per feature: explicit evidence provenance, failure/unknown states, local-first defaults, representative integration tests and accessible UI.
 
 Checkpoint 06: host Trust Passport v1 implemented and tested. Verified artifact identity separated from unassessed publisher, licensing, reproducibility, vulnerability, runtime privacy, device compatibility and signer lineage properties. Static permission observations preserve recognized SDK qualifiers; no risk score or installation authorization.
+
+## Checkpoint 07 — Sentinel and Permission Delta
+Host Sentinel adds persistent source hold and recovery evidence, approved-origin fallback and completed-artifact size/digest mismatch handling. Permission Delta compares static local Trust Passport observations including qualifier changes; refuses identity mismatches and missing evidence is unknown. Three real pairs tested. Neither capability authorizes installation; no UI, runtime grants, signing lineage, network sandbox, live metadata sync or production quarantine policy qualified.

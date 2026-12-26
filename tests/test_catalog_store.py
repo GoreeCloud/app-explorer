@@ -220,6 +220,35 @@ class StoreTests(unittest.TestCase):
         with self.assertRaises(sqlite3.Error):self.ingest(j,f)
         self.assertEqual(cs.search(self.db,"example app",NOW)[0]["package"],"org.example.app")
         self.assertEqual(cs.search(self.db,"example next",NOW),[])
+    def test_hold_blocks_ingest_and_labels_search(self):
+        j,f=self.signed(NOW-1000);self.ingest(j,f)
+        cs.hold(self.db,"one","operator_review",NOW)
+        self.assertEqual(cs.status(self.db,NOW)[0]["state"],"held")
+        self.assertEqual(cs.search(self.db,"example",NOW)[0]["state"],"held")
+        with self.assertRaises(cp.Rejected):self.ingest(j,f)
+        cs.ingest(self.db,"one",self.classes,j,f,NOW,recover=True)
+        self.assertEqual(cs.status(self.db,NOW)[0]["state"],"cached")
+        with cs.connection(self.db) as d:
+            self.assertEqual(d.execute("SELECT event FROM sentinel_events ORDER BY id").fetchall(),[("hold",),("recovery",)])
+    def test_failed_recovery_preserves_hold(self):
+        j,f=self.signed(NOW-1000);self.ingest(j,f)
+        cs.hold(self.db,"one","operator_review",NOW)
+        f.write_bytes(b"bad")
+        with self.assertRaises(cp.Rejected):cs.ingest(self.db,"one",self.classes,j,f,NOW,recover=True)
+        self.assertEqual(cs.status(self.db,NOW)[0]["state"],"held")
+    def test_recovery_requires_full_and_hold(self):
+        j,f=self.signed(NOW-1000)
+        with self.assertRaises(cp.Rejected):cs.ingest(self.db,"one",self.classes,j,f,NOW,recover=True)
+        cs.hold(self.db,"one","operator_review",NOW)
+        with self.assertRaises(cp.Rejected):cs.ingest(self.db,"one",self.classes,j,f,NOW,diff=True,recover=True)
+    def test_migration_preserves_enrollment(self):
+        with cs.connection(self.db) as d:
+            d.execute("DROP TABLE source_holds");d.execute("DROP TABLE sentinel_events")
+            d.execute("PRAGMA user_version=2")
+        cs.migrate_v2(self.db)
+        with cs.connection(self.db) as d:
+            self.assertEqual(d.execute("SELECT pin FROM sources WHERE id='one'").fetchone()[0],self.pin)
+        with self.assertRaises(cp.Rejected):cs.migrate_v2(self.db)
     def test_old_schema_refused(self):
         with cs.connection(self.db) as d:d.execute("PRAGMA user_version=1")
         with self.assertRaises(cp.Rejected):cs.status(self.db,NOW)
