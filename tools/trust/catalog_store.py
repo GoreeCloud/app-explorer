@@ -1,0 +1,247 @@
+"""Offline host reference: explicitly enrolled source pins and atomic catalog snapshots."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+import stat
+import subprocess
+import sys
+import time
+from contextlib import contextmanager
+
+import catalog_probe as cp
+
+ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}")
+PACKAGE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+")
+MAX_RELEASES = 250_000
+SCHEMA = """
+CREATE TABLE sources (
+ id TEXT PRIMARY KEY, pin TEXT NOT NULL,
+ timestamp INTEGER, entry_sha TEXT, index_sha TEXT,
+ expires INTEGER, package_count INTEGER, release_count INTEGER,
+ CHECK ((timestamp IS NULL AND entry_sha IS NULL AND index_sha IS NULL AND expires IS NULL)
+ OR (timestamp IS NOT NULL AND entry_sha IS NOT NULL AND index_sha IS NOT NULL AND expires IS NOT NULL))
+);
+CREATE TABLE snapshots (
+ source TEXT PRIMARY KEY REFERENCES sources(id), raw BLOB NOT NULL
+);
+CREATE TABLE packages (
+ source TEXT NOT NULL REFERENCES sources(id), package TEXT NOT NULL,
+ PRIMARY KEY(source,package)
+);
+CREATE TABLE releases (
+ source TEXT NOT NULL, package TEXT NOT NULL, sha TEXT NOT NULL,
+ version_code INTEGER NOT NULL, size INTEGER NOT NULL,
+ path TEXT NOT NULL, declared_signers TEXT NOT NULL,
+ PRIMARY KEY(source,package,sha),
+ FOREIGN KEY(source,package) REFERENCES packages(source,package)
+);
+CREATE TABLE non_apk_files (
+ source TEXT NOT NULL REFERENCES sources(id), sha TEXT NOT NULL,
+ path TEXT NOT NULL, size INTEGER NOT NULL, PRIMARY KEY(source,sha)
+);
+CREATE INDEX package_lookup ON packages(package);
+PRAGMA user_version=1;
+"""
+
+def check_path(path, create=False):
+    path = Path(path).absolute()
+    parent = path.parent
+    # Owner-only host workspace; no promise against a hostile same-UID process.
+    st = parent.lstat()
+    cp.require(stat.S_ISDIR(st.st_mode) and st.st_uid == os.getuid()
+               and st.st_mode & 0o077 == 0, "private owner directory required")
+    cp.require(parent.resolve() == parent, "symlinked parent")
+    if not create:
+        st = path.lstat()
+        cp.require(stat.S_ISREG(st.st_mode) and st.st_uid == os.getuid()
+                   and st.st_mode & 0o077 == 0 and st.st_nlink == 1,
+                   "private regular database required")
+    return path
+
+def init(path):
+    path = check_path(path, create=True)
+    fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+    os.close(fd)
+    with connection(path, initialize=True) as db:
+        db.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + "\nCOMMIT;")
+
+@contextmanager
+def connection(path, initialize=False):
+    path = check_path(path)
+    db = sqlite3.connect(path.as_uri()+"?mode=rw", uri=True, isolation_level=None, timeout=5)
+    try:
+        db.execute("PRAGMA foreign_keys=ON")
+        db.execute("PRAGMA synchronous=FULL")
+        if not initialize:
+            cp.require(db.execute("PRAGMA user_version").fetchone()[0] == 1,
+                       "unsupported database version")
+        yield db
+    finally:
+        db.close()
+
+@contextmanager
+def transaction(db):
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        yield
+        db.execute("COMMIT")
+    except BaseException:
+        db.execute("ROLLBACK")
+        raise
+
+def enroll(path, source, pin):
+    cp.require(isinstance(source,str) and ID.fullmatch(source), "invalid source ID")
+    pin = cp.digest(pin)
+    with connection(path) as db, transaction(db):
+        cp.require(db.execute("SELECT 1 FROM sources WHERE id=?", (source,)).fetchone() is None,
+                   "source already enrolled; no implicit pin rotation")
+        db.execute("INSERT INTO sources(id,pin) VALUES (?,?)", (source,pin))
+
+def read_authenticated_artifact(path, desc):
+    # Hash and parse the same bytes, not a separately re-opened pathname.
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as f:
+        before = os.fstat(f.fileno())
+        cp.require(stat.S_ISREG(before.st_mode) and before.st_size == desc["size"],
+                   "invalid artifact size/type")
+        data = f.read(desc["size"] + 1)
+        after = os.fstat(f.fileno())
+        cp.require(len(data) == desc["size"] and before.st_mtime_ns == after.st_mtime_ns
+                   and before.st_ctime_ns == after.st_ctime_ns and before.st_size == after.st_size,
+                   "artifact changed")
+    cp.require(hashlib.sha256(data).hexdigest() == desc["sha256"], "artifact hash mismatch")
+    return data
+
+def parse_catalog(raw, timestamp, count):
+    # Validate identity-bearing fields only; other metadata is untrusted display data.
+    a = json.loads(raw.decode("utf-8"), object_pairs_hook=cp.unique_pairs,
+                   parse_constant=cp.no_constant)
+    cp.require(isinstance(a,dict) and isinstance(a.get("repo"),dict)
+               and isinstance(a.get("packages"),dict), "invalid catalog structure")
+    cp.require(type(a["repo"].get("timestamp")) is int and a["repo"]["timestamp"] == timestamp,
+               "catalog timestamp mismatch")
+    packages = a["packages"]
+    cp.require(len(packages) == count and count <= 100_000, "package count mismatch/limit")
+    rows = []
+    app_ids = []
+    non_apk = []
+    for name, package in packages.items():
+        cp.require(isinstance(package,dict) and isinstance(package.get("metadata"),dict)
+                   and isinstance(package.get("versions"),dict) and package["versions"],
+                   "invalid package record")
+        # F-Droid also indexes generic non-APK files using a SHA-256 package ID.
+        # They are evidence-only, never exposed in the Android release table.
+        if cp.PIN.fullmatch(name):
+            key = cp.digest(name)
+            versions = package["versions"]
+            cp.require(len(versions)==1 and name in versions,"unsupported generic record")
+            v=versions[name]
+            cp.require(isinstance(v,dict) and isinstance(v.get("file"),dict)
+                       and isinstance(v.get("manifest"),dict),"invalid generic record")
+            f,m=v["file"],v["manifest"]
+            path=f.get("name")
+            cp.require(cp.digest(f.get("sha256"))==key and isinstance(path,str)
+                       and len(path)<=512 and re.fullmatch(r"/[A-Za-z0-9_.+~-]+",path)
+                       and path not in ("/.","/..") and not path.lower().endswith(".apk")
+                       and "signer" not in m,"unsupported generic file")
+            non_apk.append((key,path,cp.integer(f.get("size"),1,cp.MAX_INT)))
+            continue
+        cp.require(len(name)<=255 and PACKAGE.fullmatch(name),"invalid package ID")
+        app_ids.append(name)
+        for sha, version in package["versions"].items():
+            sha = cp.digest(sha)
+            cp.require(isinstance(version,dict) and isinstance(version.get("file"),dict)
+                       and isinstance(version.get("manifest"),dict), "invalid release")
+            f,m = version["file"],version["manifest"]
+            cp.require(cp.digest(f.get("sha256")) == sha,"release hash key mismatch")
+            name_path=f.get("name")
+            cp.require(isinstance(name_path,str) and len(name_path)<=512
+                       and re.fullmatch(r"/[A-Za-z0-9_.+~-]+\.apk", name_path),
+                       "unsupported APK path")
+            size=cp.integer(f.get("size"),1,cp.MAX_INT)
+            vc=cp.integer(m.get("versionCode"),0,cp.MAX_INT)
+            signer=m.get("signer")
+            cp.require(isinstance(signer,dict) and isinstance(signer.get("sha256"),list)
+                       and 1<=len(signer["sha256"])<=16, "missing declared signer")
+            pins=[cp.digest(v) for v in signer["sha256"]]
+            cp.require(len(set(pins))==len(pins),"duplicate declared signer")
+            rows.append((name,sha,vc,size,name_path,json.dumps(sorted(pins),separators=(",",":"))))
+            cp.require(len(rows)<=MAX_RELEASES, "release limit exceeded")
+    return app_ids,rows,non_apk
+
+def ingest(path, source, classes, jar, artifact, now_ms, max_days=30):
+    with connection(path) as db, transaction(db):
+        old=db.execute("SELECT pin,timestamp,entry_sha,index_sha FROM sources WHERE id=?",
+                       (source,)).fetchone()
+        cp.require(old is not None,"source not enrolled")
+        pin,prev,prev_sha,prev_index=old
+        proc=subprocess.run(["java","-Xmx128m","-cp",str(classes),
+                             "org.goreecloud.appexplorer.tools.EntryProbe",str(jar),pin,
+                             "--verified-payload"],capture_output=True,timeout=20)
+        cp.require(proc.returncode==0,"entry signature rejected")
+        ts,age,desc,_=cp.read_entry(proc.stdout)
+        entry_sha=hashlib.sha256(proc.stdout).hexdigest()
+        limit=cp.policy(ts,age,entry_sha,now_ms,max_days,prev,prev_sha)
+        raw=read_authenticated_artifact(artifact,desc)
+        packages,releases,non_apk=parse_catalog(raw,ts,desc["numPackages"])
+        if prev==ts:
+            cp.require(prev_index==desc["sha256"],"same timestamp conflicting catalog")
+            existing=db.execute("SELECT raw FROM snapshots WHERE source=?", (source,)).fetchone()
+            cp.require(existing is not None and hashlib.sha256(existing[0]).hexdigest()==prev_index,
+                       "stored snapshot missing or corrupted")
+            # Do not silently overwrite an existing baseline, even with same bytes.
+            return {"source":source,"status":"unchanged","timestamp":ts,
+                    "packages":len(packages),"releases":len(releases),"non_apk":len(non_apk)}
+        db.execute("DELETE FROM non_apk_files WHERE source=?", (source,))
+        db.execute("DELETE FROM releases WHERE source=?", (source,))
+        db.execute("DELETE FROM packages WHERE source=?", (source,))
+        db.executemany("INSERT INTO packages(source,package) VALUES (?,?)",
+                       ((source,p) for p in packages))
+        db.executemany("INSERT INTO releases VALUES (?,?,?,?,?,?,?)",
+                       ((source,*r) for r in releases))
+        db.executemany("INSERT INTO non_apk_files VALUES (?,?,?,?)",
+                       ((source,*r) for r in non_apk))
+        db.execute("INSERT INTO snapshots(source,raw) VALUES (?,?) ON CONFLICT(source) "
+                   "DO UPDATE SET raw=excluded.raw",(source,raw))
+        db.execute("UPDATE sources SET timestamp=?,entry_sha=?,index_sha=?,expires=?,"
+                   "package_count=?,release_count=? WHERE id=?",
+                   (ts,entry_sha,desc["sha256"],ts+limit*cp.DAY_MS,len(packages),len(releases),source))
+        return {"source":source,"status":"accepted","timestamp":ts,
+                "packages":len(packages),"releases":len(releases),"non_apk":len(non_apk)}
+
+def status(path, now_ms):
+    with connection(path) as db:
+        return [{"source":r[0],"timestamp":r[1],"packages":r[2],"releases":r[3],
+                 "state":"empty" if r[1] is None else "stale" if now_ms>r[4]
+                 else "future" if r[1]>now_ms+300_000 else "cached"}
+                for r in db.execute("SELECT id,timestamp,package_count,release_count,expires "
+                                    "FROM sources ORDER BY id")]
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("database",type=Path)
+    sub=p.add_subparsers(dest="command",required=True)
+    sub.add_parser("init")
+    en=sub.add_parser("enroll");en.add_argument("source");en.add_argument("pin")
+    ing=sub.add_parser("ingest");ing.add_argument("source");ing.add_argument("classes",type=Path)
+    ing.add_argument("jar",type=Path);ing.add_argument("artifact",type=Path)
+    sub.add_parser("status")
+    a=p.parse_args()
+    now=time.time_ns()//1_000_000
+    try:
+        if a.command=="init":init(a.database);result={"status":"initialized"}
+        elif a.command=="enroll":enroll(a.database,a.source,a.pin);result={"status":"enrolled"}
+        elif a.command=="ingest":result=ingest(a.database,a.source,a.classes,a.jar,a.artifact,now)
+        else:result=status(a.database,now)
+        print(json.dumps(result,sort_keys=True))
+    except (ValueError,TypeError,OSError,sqlite3.Error,RecursionError,subprocess.SubprocessError):
+        print("REJECTED: store, trust or catalog policy failed",file=sys.stderr)
+        return 1
+    return 0
+
+if __name__=="__main__":
+    sys.exit(main())

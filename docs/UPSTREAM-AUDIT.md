@@ -1,6 +1,6 @@
 # App Explorer — UPSTREAM-AUDIT
 
-Document revision: rev.3 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T20:59:48+00:00 | Status: Documentation-only plan | Location: docs/UPSTREAM-AUDIT.md
+Document revision: rev.4 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:11:11+00:00 | Status: Documentation-only plan | Location: docs/UPSTREAM-AUDIT.md
 
 Research candidates (not imports): https://gitlab.com/fdroid/fdroidclient ; https://gitlab.com/fdroid/fdroidserver ; https://codeberg.org/droidify/client ; https://github.com/NeoApplications/Neo-Store ; https://github.com/ImranR98/Obtainium ; https://github.com/accrescent ; https://android.googlesource.com/platform/tools/apksig/ ; https://github.com/GoreeCloud/apk-installer . I will pin exact commits/tags, validate origin/signatures where available, inspect architecture, protocol APIs, tests, dependencies, license/NOTICE and maintenance, audit vulnerabilities and compare independent implementation, dependency use, fork or import. Preserve authorship and attribution, SBOM and immutable provenance; no code admission before review. Verify current Android official PackageInstaller docs and developer distribution policy at https://developer.android.com/reference/android/content/pm/PackageInstaller . No claim of exact-revision inspection yet.
 
@@ -9,3 +9,6 @@ F-Droid official APIs: https://f-droid.org/docs/All_our_APIs/ ; v2 EntryVerifier
 
 ## Checkpoint 02 publisher and protocol observations
 Additional official publisher pin pages: KDE https://origin.cdn.kde.org/android/stable-releases/fdroid/repo/ ; Thunderbird https://thunderbird.github.io/fdroid-thunderbird/ (K-9 beta); Cryptomator https://static.cryptomator.org/android/fdroid/repo/index.html ; c:geo https://fdroid.cgeo.org/repo/ . The upstream config documents maxAge in days; the official v2 API documents entry timestamp, version, maxAge and file size/hash. The v2 release explanation identifies JSON Merge Patch, not a byte-for-byte reconstruction promise. No exact source revision audit or code import. [Evidence](CATALOG-PROBE-EVIDENCE.md).
+
+## Checkpoint 03
+F-Droid's common module docs https://fdroid.gitlab.io/fdroidserver/fdroidserver.common.html document generic non-APK SHA-256 package IDs and Android application-ID restrictions; corrected initial Fedilab rejection accordingly. Publisher pages and pins in CATALOG-STORE-EVIDENCE.md. Codi SQLite source at 1f050263a2e5f610f72a16bbd9b139dda830c873 reviewed; no exact upstream code/license audit completed.

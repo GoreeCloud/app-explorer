@@ -1,6 +1,6 @@
 # App Explorer — REPOSITORY-REGISTRY
 
-Document revision: rev.3 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T20:59:48+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
+Document revision: rev.4 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:11:11+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
 
 I require precisely 20 independently qualified default-enabled discovery sources at initial release. The following is the prior plan's curated candidate order, not an audited popularity ranking, a live verification, or proof of a compatible endpoint.
 | # | Candidate | Intended coverage |
@@ -32,3 +32,6 @@ Six candidate entries passed pinned JAR signature verification; 14 remain pendin
 
 ## Checkpoint 02 — 10 signed entries, 8 full-index byte receipts
 F-Droid, IzzyOnDroid, Guardian Project, Molly, SimpleX, KDE Stable, Cryptomator and c:geo passed full-index digest/size/freshness under provisional policy. NewPipe and Thunderbird signatures matched but signed entries were too old; default enrollment remains blocked. Ten other candidates not checked. No fully qualified sources. See [evidence](CATALOG-PROBE-EVIDENCE.md).
+
+## Checkpoint 03
+16 pinned signed entries verified; 13 full catalog snapshots imported into private host test store. Briar joined NewPipe and Thunderbird as expired under provisional policy. Fedilab, MM20, FUTO, Session, SpiritCroc passed after generic non-APK support was added. Four pending: LibRetro, Fcitx 5, Funkwhale, Conversations & Ltt.rs. All 20 still require production source qualification, licensing, maintenance, APK samples and Android trust integration. No default activation. [Evidence](CATALOG-STORE-EVIDENCE.md).
