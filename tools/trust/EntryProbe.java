@@ -73,12 +73,18 @@ public final class EntryProbe {
     }
 
     public static void main(String[] args) {
-        if (args.length != 2) {
+        boolean payloadMode = args.length == 3 && args[2].equals("--verified-payload");
+        if (args.length != 2 && !payloadMode) {
             System.err.println("Usage: EntryProbe LOCAL_ENTRY_JAR EXPECTED_SHA256_CERT_PIN");
             System.exit(2);
         }
         try {
             byte[] verified = verify(Path.of(args[0]), args[1]);
+            if (payloadMode) {
+                System.out.write(verified);
+                System.out.flush();
+                return;
+            }
             String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(verified));
             // No untrusted JSON is printed or parsed; receipt is integrity only.
             System.out.println("ENTRY_SIGNATURE_VERIFIED bytes=" + verified.length + " sha256=" + digest);

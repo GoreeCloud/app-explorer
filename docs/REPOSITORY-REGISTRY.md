@@ -1,6 +1,6 @@
 # App Explorer — REPOSITORY-REGISTRY
 
-Document revision: rev.2 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T14:49:07+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
+Document revision: rev.3 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T20:59:48+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
 
 I require precisely 20 independently qualified default-enabled discovery sources at initial release. The following is the prior plan's curated candidate order, not an audited popularity ranking, a live verification, or proof of a compatible endpoint.
 | # | Candidate | Intended coverage |
@@ -29,3 +29,6 @@ Every row is unqualified: establish canonical publisher URL, repository index fo
 
 ## First authentication checkpoint
 Six candidate entries passed pinned JAR signature verification; 14 remain pending. All twenty remain disabled/unqualified for production. No full index, timestamp, APK or licensing verification yet. See [entry probe evidence](ENTRY-PROBE-EVIDENCE.md).
+
+## Checkpoint 02 — 10 signed entries, 8 full-index byte receipts
+F-Droid, IzzyOnDroid, Guardian Project, Molly, SimpleX, KDE Stable, Cryptomator and c:geo passed full-index digest/size/freshness under provisional policy. NewPipe and Thunderbird signatures matched but signed entries were too old; default enrollment remains blocked. Ten other candidates not checked. No fully qualified sources. See [evidence](CATALOG-PROBE-EVIDENCE.md).
