@@ -1,6 +1,6 @@
 # App Explorer — SIGNATURE-FEATURES
 
-Document revision: rev.1 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T14:38:08+00:00 | Status: Documentation-only plan | Location: docs/SIGNATURE-FEATURES.md
+Document revision: rev.2 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:26:11+00:00 | Status: Documentation-only plan | Location: docs/SIGNATURE-FEATURES.md
 
 I will develop twelve signature capabilities:
 1. Application Trust Passport: independent repository, artifact, publisher, signer, reproducibility, permissions and vulnerability evidence; never a misleading single safety score.
@@ -16,3 +16,5 @@ I will develop twelve signature capabilities:
 11. Catalog Relay: optional self-hosted caching, preserve upstream signatures, enforce redistribution rights and scoped access.
 12. App Intelligence: optional AI search/comparison/explanations and alternatives; non-AI flows fully usable.
 Acceptance per feature: explicit evidence provenance, failure/unknown states, local-first defaults, representative integration tests and accessible UI.
+
+Checkpoint 06: host Trust Passport v1 implemented and tested. Verified artifact identity separated from unassessed publisher, licensing, reproducibility, vulnerability, runtime privacy, device compatibility and signer lineage properties. Static permission observations preserve recognized SDK qualifiers; no risk score or installation authorization.

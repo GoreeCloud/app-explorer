@@ -1,6 +1,6 @@
 # App Explorer — IMPLEMENTED FEATURES
 
-Document revision: rev.6 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:23:51+00:00 | Status: Documentation-only plan | Location: docs/IMPLEMENTED FEATURES.md
+Document revision: rev.7 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:26:11+00:00 | Status: Documentation-only plan | Location: docs/IMPLEMENTED FEATURES.md
 
 No application code, runtime, APK, repository sync, installation engine, integrated service or release has been verified. This is a documentation-only planning baseline. The separate App Store and APK Installer implementations are not App Explorer implementation evidence. Any subsequent feature entry must cite the exact revision, tests, supported platform and known gaps; distinguish source admission, build, installation, deployment and live behavior.
 
@@ -18,3 +18,5 @@ Host-only v2 SQLite reference: authenticated signed JSON merge patch applied ato
 
 ## Checkpoint 05 — revised scope and APK identity probe
 Founder reduces default discovery target to 15. All 15 provisional catalogs imported; 6,126 distinct package IDs, 6,627 source rows, 19,633 release rows; integrity ok, zero FK errors. Host APK probe compares exact artifact bytes and actual SDK-verified signer set/package/version with fresh source record. One real F-Droid sample passed; appended-byte negative rejected. Six parser tests added (69 total); no install, production qualification, release or deployment.
+
+Checkpoint 06: one actual APK sample from each of the 15 provisional default sources verified; 515,346,686 total bytes. 80 tests passed locally. Structured Trust Passport receipt includes exact catalog provenance and post-inspection recheck, observed permission qualifiers, explicit unknown evidence and no installation authorization. See [evidence](TRUST-PASSPORT-EVIDENCE.md).
