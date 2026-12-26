@@ -1,6 +1,6 @@
 # App Explorer — REPOSITORY-TRUST-POLICY
 
-Document revision: rev.5 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:18:04+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-TRUST-POLICY.md
+Document revision: rev.6 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:23:51+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-TRUST-POLICY.md
 
 I distinguish repository identity, catalog authenticity, artifact hash, APK signer/lineage, publisher identity and software behavior. Default discovery is not blanket update or installation trust. Enroll independent fingerprint, authenticate entry/index-v2 and delta hash chains, atomically stage verified snapshots, enforce monotonic freshness/rollback policy, retain last verified state with stale label; isolate legacy v1 compatibility. Trust rotation requires authenticated policy/evidence and explicit consent, never automatic reset. Signed metadata can still describe malicious apps. Mirror failover only within verified metadata/origin policy; quarantine suspicious repositories; existing cached data cannot authorize stale unverified updates. Store evidence timestamps, source, algorithms, key IDs and reason codes; unknown/partial evidence must be visible. Negative fixtures: wrong key, stale/replayed index, corrupt delta, mismatched hash, hostile URL/redirect, truncation, key rotation, clock skew, same package different signer. No default candidates activated until qualified.
 
@@ -15,3 +15,6 @@ Persist source ID, expected pin, last accepted timestamp, entry/index digest and
 
 ## Checkpoint 04
 Apply signed diff only to stored matching base timestamp and intact raw digest; require authenticated descriptor size/hash and target count/timestamp/semantic identity. Preserve publisher full-index digest separately from local reconstructed digest. Reconfirm full catalog at same timestamp by canonical content comparison, refuse conflicts rather than silently accepting. A contradictory signed full/diff requires future quarantine and operator recovery policy; current reference keeps last state on rejection. Synthetic tests only for incremental application, no live authenticated transition. FTS derived rows are committed with snapshot; results not installation authorization.
+
+## Checkpoint 05
+15 default-enabled discovery sources only after production qualification. APK evidence is not install authorization. Host reference checks fresh catalog row, exact size/SHA-256, actual SDK signature verification, exact declared signer set and package/version on one private artifact copy. No silent cross-signer replacement; no verified update lineage or split support.

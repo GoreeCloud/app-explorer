@@ -1,6 +1,6 @@
 # App Explorer — UPSTREAM-AUDIT
 
-Document revision: rev.5 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:18:04+00:00 | Status: Documentation-only plan | Location: docs/UPSTREAM-AUDIT.md
+Document revision: rev.6 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:23:51+00:00 | Status: Documentation-only plan | Location: docs/UPSTREAM-AUDIT.md
 
 Research candidates (not imports): https://gitlab.com/fdroid/fdroidclient ; https://gitlab.com/fdroid/fdroidserver ; https://codeberg.org/droidify/client ; https://github.com/NeoApplications/Neo-Store ; https://github.com/ImranR98/Obtainium ; https://github.com/accrescent ; https://android.googlesource.com/platform/tools/apksig/ ; https://github.com/GoreeCloud/apk-installer . I will pin exact commits/tags, validate origin/signatures where available, inspect architecture, protocol APIs, tests, dependencies, license/NOTICE and maintenance, audit vulnerabilities and compare independent implementation, dependency use, fork or import. Preserve authorship and attribution, SBOM and immutable provenance; no code admission before review. Verify current Android official PackageInstaller docs and developer distribution policy at https://developer.android.com/reference/android/content/pm/PackageInstaller . No claim of exact-revision inspection yet.
 
@@ -15,3 +15,6 @@ F-Droid's common module docs https://fdroid.gitlab.io/fdroidserver/fdroidserver.
 
 ## Checkpoint 04
 Reviewed F-Droid APIs (https://fdroid.org/docs/All_our_APIs/) and index-v2 diff null-removal contract (https://fdroid.gitlab.io/fdroidserver/fdroidserver.index.html), RFC 7396 (https://www.rfc-editor.org/rfc/rfc7396). No upstream code imported. Fcitx plugin and Gultsch publisher pages provide pins; LibRetro published legacy directory and Funkwhale failed endpoint recorded in evidence. Exact upstream revisions/licenses and shipping Codi bridge still open.
+
+## Checkpoint 05
+Publisher sources: https://microg.org/fdroid/repo/ and https://bitwarden.com/download/ . SDK verification contracts: https://developer.android.com/tools/apksigner and https://developer.android.com/tools/aapt2 . No upstream code imported. Exact upstream source/license audit and production bridge pending.

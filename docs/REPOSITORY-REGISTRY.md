@@ -1,31 +1,26 @@
 # App Explorer — REPOSITORY-REGISTRY
 
-Document revision: rev.5 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:18:04+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
+Document revision: rev.6 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:23:51+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
 
-I require precisely 20 independently qualified default-enabled discovery sources at initial release. The following is the prior plan's curated candidate order, not an audited popularity ranking, a live verification, or proof of a compatible endpoint.
-| # | Candidate | Intended coverage |
+Founder revision 2026-12-26: I require precisely 15 independently qualified default-enabled discovery sources at initial release (supersedes earlier 20). The provisional list below reflects successful host catalog import, not popularity rank or production trust enrollment.
+| # | Provisional default candidate | Intended coverage |
 |---|---|---|
 | 1 | F-Droid | General FOSS |
 | 2 | IzzyOnDroid | Independent developer builds |
 | 3 | Guardian Project | Privacy/security |
 | 4 | KDE Stable | Productivity/utilities |
-| 5 | NewPipe | Multimedia |
-| 6 | Thunderbird | Email |
-| 7 | Briar | Decentralized messaging |
-| 8 | Molly | Secure messaging |
-| 9 | SimpleX | Private communications |
-| 10 | Session | Decentralized messaging |
-| 11 | Cryptomator | File encryption |
-| 12 | Fedilab | Social networking |
-| 13 | MM20 Apps | Launchers/utilities |
-| 14 | SpiritCroc | Matrix |
-| 15 | c:geo | Geocaching |
-| 16 | LibRetro | Gaming |
-| 17 | Fcitx 5 | Input |
-| 18 | Funkwhale | Multimedia |
-| 19 | Conversations & Ltt.rs | Messaging/email |
-| 20 | FUTO | Multimedia/input |
-Every row is unqualified: establish canonical publisher URL, repository index format, independently obtained SHA-256 signing fingerprint, signed live index validation, freshness, package sample verification, maintenance, licensing, mirror and privacy policy. Some candidates may be unavailable, inactive or not independent compatible repos; replace failures with eligible alternatives rather than enabling unverifiable sources. FUTO licensing may be source-available; verify each app. Briar maintenance status requires confirmation. Do not treat F-Droid and developer signing identities as interchangeable. Additional directory target 75–100 qualified entries, no hard limit: microG, Calyx Institute, iodéOS, Shelter, PurpleI2P, FFUpdater, Wind Offline, Netsyms are research candidates; segregate archives/nightlies/OS-specific/unofficial. Enrollment via URL, QR, share, configuration and bundles; no fingerprint inferred from untrusted origin. Official protocol: https://f-droid.org/docs/ ; community directory https://forum.f-droid.org/ .
+| 5 | Molly | Secure messaging |
+| 6 | SimpleX | Private communications |
+| 7 | Session | Decentralized messaging |
+| 8 | Cryptomator | File encryption |
+| 9 | Fedilab | Social networking |
+| 10 | MM20 Apps | Launchers/utilities |
+| 11 | SpiritCroc | Android utilities |
+| 12 | c:geo | Geocaching |
+| 13 | FUTO | Multimedia/input |
+| 14 | microG | Google services alternatives |
+| 15 | Bitwarden | Password management |
+Every row is unqualified for production: establish canonical publisher URL, repository index format, independently obtained SHA-256 signing fingerprint, signed live index validation, freshness, package sample verification, maintenance, licensing, mirror and privacy policy. Some candidates may be unavailable, inactive or not independent compatible repos; replace failures with eligible alternatives rather than enabling unverifiable sources. FUTO licensing may be source-available; verify each app. Briar maintenance status requires confirmation. Do not treat F-Droid and developer signing identities as interchangeable. Additional directory target 75–100 qualified entries, no hard limit: microG, Calyx Institute, iodéOS, Shelter, PurpleI2P, FFUpdater, Wind Offline, Netsyms are research candidates; segregate archives/nightlies/OS-specific/unofficial. Enrollment via URL, QR, share, configuration and bundles; no fingerprint inferred from untrusted origin. Official protocol: https://f-droid.org/docs/ ; community directory https://forum.f-droid.org/ .
 
 ## First authentication checkpoint
 Six candidate entries passed pinned JAR signature verification; 14 remain pending. All twenty remain disabled/unqualified for production. No full index, timestamp, APK or licensing verification yet. See [entry probe evidence](ENTRY-PROBE-EVIDENCE.md).
@@ -38,3 +33,6 @@ F-Droid, IzzyOnDroid, Guardian Project, Molly, SimpleX, KDE Stable, Cryptomator 
 
 ## Checkpoint 04
 Fcitx 5 plugin repository and Daniel Gultsch (Conversations & Ltt.rs) pinned signatures matched but expired under provisional freshness. LibRetro official directory lists legacy index-v1 and index.jar (2020), no v2 shown; Funkwhale entry fetch returned HTTP 502. 18/20 original signatures, 13 imported, five expired and two unverified; none fully qualified. All original candidates preliminarily investigated. Research seven replacement candidates if these cannot qualify; no silent expiry override. See CATALOG-SEARCH-EVIDENCE.md.
+
+## Checkpoint 05 — founder scope revision
+15 defaults, no upper limit on separately qualified optional discovery sources. Original candidates excluded from current default lineup: NewPipe, Thunderbird, Briar, Fcitx 5, Conversations & Ltt.rs (expired), LibRetro (legacy), Funkwhale (failed fetch). Retain historical evidence and allow later optional qualification. microG and Bitwarden both passed independently pinned entry, exact catalog bytes, freshness, semantic import; all 15 provisional catalogs now imported in private host store. microG OS/signature-spoofing compatibility, FUTO/source-available classifications, Bitwarden and Cryptomator licensing/feature boundaries still require review. Zero production-qualified defaults. [Evidence](DEFAULT-SOURCES-15-EVIDENCE.md).

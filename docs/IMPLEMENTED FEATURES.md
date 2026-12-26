@@ -1,6 +1,6 @@
 # App Explorer — IMPLEMENTED FEATURES
 
-Document revision: rev.5 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:18:04+00:00 | Status: Documentation-only plan | Location: docs/IMPLEMENTED FEATURES.md
+Document revision: rev.6 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:23:51+00:00 | Status: Documentation-only plan | Location: docs/IMPLEMENTED FEATURES.md
 
 No application code, runtime, APK, repository sync, installation engine, integrated service or release has been verified. This is a documentation-only planning baseline. The separate App Store and APK Installer implementations are not App Explorer implementation evidence. Any subsequent feature entry must cite the exact revision, tests, supported platform and known gaps; distinguish source admission, build, installation, deployment and live behavior.
 
@@ -15,3 +15,6 @@ Explicit pin enrollment and persistent source timestamp/entry digest, SQLite ato
 
 ## Checkpoint 04 — incremental catalog and local search
 Host-only v2 SQLite reference: authenticated signed JSON merge patch applied atomically with package/release/generic-file rows and FTS5 index; verified base timestamp/local raw digest, target signed count and semantic validation, distinct full-index and reconstructed hashes. Same-timestamp full confirmation compares canonical JSON; conflicts rejected, not automatically repaired/quarantined. Localized names and package prefix search, freshness label, bounded variant lookup. 63 tests (12+22+29); 13 authenticated full snapshots reimported; 6,122 distinct IDs, 6,623 searchable rows, 19,605 release rows. 100 warm host searches: median 0.50 ms, p95 0.89 ms; not Android qualification. 18/20 original candidate signatures, five expired, two unverified. No publisher live diff transition, shipping application, installable APK, release or default enrollment. See CATALOG-SEARCH-EVIDENCE.md.
+
+## Checkpoint 05 — revised scope and APK identity probe
+Founder reduces default discovery target to 15. All 15 provisional catalogs imported; 6,126 distinct package IDs, 6,627 source rows, 19,633 release rows; integrity ok, zero FK errors. Host APK probe compares exact artifact bytes and actual SDK-verified signer set/package/version with fresh source record. One real F-Droid sample passed; appended-byte negative rejected. Six parser tests added (69 total); no install, production qualification, release or deployment.

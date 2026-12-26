@@ -1,8 +1,8 @@
 # GoreeCloud App Explorer
 
-Document revision: rev.5 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:18:04+00:00 | Status: Documentation-only plan | Location: README.md
+Document revision: rev.6 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:23:51+00:00 | Status: Documentation-only plan | Location: README.md
 
-A native, decentralized Android client for discovering, verifying, downloading and managing third-party applications from F-Droid-compatible repositories. Target: 20 curated independently qualified sources enabled for discovery, optional developer release adapters, offline search, signer-aware updates and transparent provenance. Independent of GoreeCloud App Store. Kotlin + Jetpack Compose; GC UI and Material 3 Expressive. No required account, advertising or paywalls. No runnable application, APK, deployment or release yet. Apache-2.0 original work; no third-party code imported. See [roadmap](docs/ROADMAP.md), [planned features](docs/PLANNED%20FEATURES.md), [trust policy](docs/REPOSITORY-TRUST-POLICY.md) and [security](SECURITY.md).
+A native, decentralized Android client for discovering, verifying, downloading and managing third-party applications from F-Droid-compatible repositories. Target: 15 curated independently qualified sources enabled for discovery, optional developer release adapters, offline search, signer-aware updates and transparent provenance. Independent of GoreeCloud App Store. Kotlin + Jetpack Compose; GC UI and Material 3 Expressive. No required account, advertising or paywalls. No runnable application, APK, deployment or release yet. Apache-2.0 original work; no third-party code imported. See [roadmap](docs/ROADMAP.md), [planned features](docs/PLANNED%20FEATURES.md), [trust policy](docs/REPOSITORY-TRUST-POLICY.md) and [security](SECURITY.md).
 
 ## Host trust probe (development only)
 Compile: `javac --release 17 -d build tools/trust/EntryProbe.java`. Run: `java -cp build org.goreecloud.appexplorer.tools.EntryProbe LOCAL_ENTRY_JAR EXPECTED_SHA256_CERT_PIN`. Use a bounded, private, immutable local file and an independently established repository certificate pin. A success receipt authenticates only entry.json bytes, not the JSON schema, timestamp, index or APK. Test with `python3 tests/test_entry_probe.py`. No app or Android integration.
@@ -15,3 +15,6 @@ Create an owner-only working directory, compile EntryProbe as above, then run `p
 
 ## Incremental and offline discovery reference
 Development schema v2 requires a new private database (v1 is refused; no migration or deletion). Rebuild using independently authenticated full snapshots. Apply an authenticated publisher diff with `ingest SOURCE_ID CLASSES ENTRY_JAR DIFF_JSON --diff` only when its signed base timestamp matches the stored snapshot. Inspect via `search QUERY` (localized names and IDs; maximum 30 default rows) or `variants PACKAGE_ID` (up to 500 source-specific release rows). Signed full hash and reconstructed local snapshot hash are distinct. No live publisher diff transition tested yet. Search results are untrusted display metadata, not verified APKs. No Android app or release.
+
+## Host APK identity probe
+Use `python3 tools/trust/apk_probe.py DATABASE SOURCE PACKAGE SHA256 APK SDK_BUILD_TOOLS`. Verifies fresh catalog lookup, exact size/digest, Android SDK apksigner verification and declared signer set, and AAPT2 package/version identity on an isolated private copy. No installation or execution; host reference only.
