@@ -1,5 +1,8 @@
 # App Explorer — UPSTREAM-AUDIT
 
-Document revision: rev.1 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T14:38:08+00:00 | Status: Documentation-only plan | Location: docs/UPSTREAM-AUDIT.md
+Document revision: rev.2 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T14:49:07+00:00 | Status: Documentation-only plan | Location: docs/UPSTREAM-AUDIT.md
 
 Research candidates (not imports): https://gitlab.com/fdroid/fdroidclient ; https://gitlab.com/fdroid/fdroidserver ; https://codeberg.org/droidify/client ; https://github.com/NeoApplications/Neo-Store ; https://github.com/ImranR98/Obtainium ; https://github.com/accrescent ; https://android.googlesource.com/platform/tools/apksig/ ; https://github.com/GoreeCloud/apk-installer . I will pin exact commits/tags, validate origin/signatures where available, inspect architecture, protocol APIs, tests, dependencies, license/NOTICE and maintenance, audit vulnerabilities and compare independent implementation, dependency use, fork or import. Preserve authorship and attribution, SBOM and immutable provenance; no code admission before review. Verify current Android official PackageInstaller docs and developer distribution policy at https://developer.android.com/reference/android/content/pm/PackageInstaller . No claim of exact-revision inspection yet.
+
+## Protocol contract observations
+F-Droid official APIs: https://f-droid.org/docs/All_our_APIs/ ; v2 EntryVerifier API: https://fdroid.gitlab.io/fdroidclient/libs/index/--index--/org.fdroid.index.v2/-entry-verifier/index.html ; security model: https://f-droid.org/docs/Security_Model/ . Signed entry.jar contains entry.json; repository signer pin uses SHA-256 of the encoded signing certificate. Signed entry references full index and diffs by hash. No upstream source imported; exact revision source/license audit remains open. Public certificate evidence and dated probe results: [ENTRY-PROBE-EVIDENCE.md](ENTRY-PROBE-EVIDENCE.md).

@@ -1,0 +1,6 @@
+__pycache__/
+*.class
+*.p12
+*.jar
+*.apk
+/build/

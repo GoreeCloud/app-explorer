@@ -1,6 +1,6 @@
 # App Explorer — REPOSITORY-REGISTRY
 
-Document revision: rev.1 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T14:38:08+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
+Document revision: rev.2 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T14:49:07+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
 
 I require precisely 20 independently qualified default-enabled discovery sources at initial release. The following is the prior plan's curated candidate order, not an audited popularity ranking, a live verification, or proof of a compatible endpoint.
 | # | Candidate | Intended coverage |
@@ -26,3 +26,6 @@ I require precisely 20 independently qualified default-enabled discovery sources
 | 19 | Conversations & Ltt.rs | Messaging/email |
 | 20 | FUTO | Multimedia/input |
 Every row is unqualified: establish canonical publisher URL, repository index format, independently obtained SHA-256 signing fingerprint, signed live index validation, freshness, package sample verification, maintenance, licensing, mirror and privacy policy. Some candidates may be unavailable, inactive or not independent compatible repos; replace failures with eligible alternatives rather than enabling unverifiable sources. FUTO licensing may be source-available; verify each app. Briar maintenance status requires confirmation. Do not treat F-Droid and developer signing identities as interchangeable. Additional directory target 75–100 qualified entries, no hard limit: microG, Calyx Institute, iodéOS, Shelter, PurpleI2P, FFUpdater, Wind Offline, Netsyms are research candidates; segregate archives/nightlies/OS-specific/unofficial. Enrollment via URL, QR, share, configuration and bundles; no fingerprint inferred from untrusted origin. Official protocol: https://f-droid.org/docs/ ; community directory https://forum.f-droid.org/ .
+
+## First authentication checkpoint
+Six candidate entries passed pinned JAR signature verification; 14 remain pending. All twenty remain disabled/unqualified for production. No full index, timestamp, APK or licensing verification yet. See [entry probe evidence](ENTRY-PROBE-EVIDENCE.md).

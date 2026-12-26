@@ -1,0 +1,10 @@
+name: entry-probe
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  entry-probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: java -version && javac -version && python3 tests/test_entry_probe.py
