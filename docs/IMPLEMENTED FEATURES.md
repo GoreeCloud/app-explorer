@@ -1,6 +1,6 @@
 # App Explorer — IMPLEMENTED FEATURES
 
-Document revision: rev.9 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:47:25+00:00 | Status: Documentation-only plan | Location: docs/IMPLEMENTED FEATURES.md
+Document revision: rev.10 | Edition: 0.1.0 (planning) | Last edited: 2026-12-28T02:15:06+00:00 | Status: Documentation-only plan | Location: docs/IMPLEMENTED FEATURES.md
 
 No application code, runtime, APK, repository sync, installation engine, integrated service or release has been verified. This is a documentation-only planning baseline. The separate App Store and APK Installer implementations are not App Explorer implementation evidence. Any subsequent feature entry must cite the exact revision, tests, supported platform and known gaps; distinguish source admission, build, installation, deployment and live behavior.
 
@@ -26,3 +26,6 @@ Host schema v3 with durable repository holds and local event history, explicit f
 
 ## Checkpoint 08
 All 15 provisional source/pin origin sets configured. Live fresh acquisition 14/15 after SimpleX retry; c:geo retry timed out, no hold, prior 15 sample checks retained. Source Fusion groups declared signer sets and preserves origins; Update Guard rejects non-higher versions, same artifact, source/pin/signer changes, held or non-fresh source. Eligible candidates still require actual APK verification. Real Kvaesitso and Tiny Music Player examples; 112/112 local tests (11 added). No install, release or production qualification.
+
+## Checkpoint 09
+First-party ADM strict transport candidate and App Explorer host adapter implemented; five new adapter tests. Live F-Droid and c:geo strict acquisitions passed, resolving prior incomplete c:geo transfer. 15/15 successful origin acquisitions across checkpoints 08–09. Full ADM Go tests/vet and strict TLS interrupted recovery passed. No installed binary replacement or native app. [Evidence](ADM-DOWNLOAD-EVIDENCE.md).

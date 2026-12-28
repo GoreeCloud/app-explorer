@@ -1,6 +1,6 @@
 # App Explorer — REPOSITORY-REGISTRY
 
-Document revision: rev.9 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:47:25+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
+Document revision: rev.10 | Edition: 0.1.0 (planning) | Last edited: 2026-12-28T02:15:06+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
 
 Founder revision 2026-12-26: I require precisely 15 independently qualified default-enabled discovery sources at initial release (supersedes earlier 20). The provisional list below reflects successful host catalog import, not popularity rank or production trust enrollment.
 | # | Provisional default candidate | Intended coverage |
@@ -44,3 +44,6 @@ All fifteen provisional sources retain authenticated catalog and sample evidence
 
 ## Checkpoint 08
 15/15 provisional host origin sets configured, 14/15 new acquisition receipts passed; SimpleX bounded retry passed, c:geo HTTP 200 transfer timeout (curl 28), no hold. Prior APK sample checks 15/15 preserved. No production activation. [Evidence](ORIGIN-UPDATE-GUARD-EVIDENCE.md).
+
+## Checkpoint 09
+Prior c:geo incomplete acquisition resolved through strict ADM candidate; 51,744,996 exact bytes and signed artifact/manifest identity verified. All 15 have successful origin-bound acquisitions across checkpoints 08–09, not simultaneous refresh. Zero production-qualified defaults.

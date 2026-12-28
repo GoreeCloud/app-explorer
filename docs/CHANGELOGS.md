@@ -1,6 +1,6 @@
 # App Explorer — CHANGELOGS
 
-Document revision: rev.9 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:47:25+00:00 | Status: Documentation-only plan | Location: docs/CHANGELOGS.md
+Document revision: rev.10 | Edition: 0.1.0 (planning) | Last edited: 2026-12-28T02:15:06+00:00 | Status: Documentation-only plan | Location: docs/CHANGELOGS.md
 
 ## 2026-12-26 — planning baseline
 I establish the separate App Explorer product plan, native Android scope, 20-source qualification requirement, security model, signature features, roadmap, integration and testing requirements. This is documentation only; no implementation, upstream import, package, release or deployment.
@@ -27,3 +27,6 @@ Add transactional development v2→v3 migration, source holds/recovery, fixed-or
 
 ## 2026-12-26 — checkpoint 08
 Expand fixed origin sets to 15, add signer-separated Source Fusion and conservative Update Guard advisory, 11 additional tests (112 total). 14 fresh acquisitions, one transfer timeout. No release.
+
+## 2026-12-27 — checkpoint 09
+Reuse UCLI ADM strict transfer candidate; implement catalog-bound host adapter, five new tests, controlled TLS resume and real F-Droid/c:geo success. No release.

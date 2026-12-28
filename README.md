@@ -1,6 +1,6 @@
 # GoreeCloud App Explorer
 
-Document revision: rev.9 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:47:25+00:00 | Status: Documentation-only plan | Location: README.md
+Document revision: rev.10 | Edition: 0.1.0 (planning) | Last edited: 2026-12-28T02:15:06+00:00 | Status: Documentation-only plan | Location: README.md
 
 A native, decentralized Android client for discovering, verifying, downloading and managing third-party applications from F-Droid-compatible repositories. Target: 15 curated independently qualified sources enabled for discovery, optional developer release adapters, offline search, signer-aware updates and transparent provenance. Independent of GoreeCloud App Store. Kotlin + Jetpack Compose; GC UI and Material 3 Expressive. No required account, advertising or paywalls. No runnable application, APK, deployment or release yet. Apache-2.0 original work; no third-party code imported. See [roadmap](docs/ROADMAP.md), [planned features](docs/PLANNED%20FEATURES.md), [trust policy](docs/REPOSITORY-TRUST-POLICY.md) and [security](SECURITY.md).
 
@@ -26,3 +26,6 @@ New scratch stores use schema v3. Preserve a verified v2 backup before explicit 
 
 ## Checkpoint 08 — all provisional origin sets and update review
 The host source_fetch.py now has 15 explicit source/pin origin sets, superseding the two-source scope above. Use `python3 tools/trust/update_guard.py DATABASE fusion PACKAGE` or `review LOCAL_RECEIPT` for signer-separated release groups and conservative update-candidate review. No install authorization. [Evidence](docs/ORIGIN-UPDATE-GUARD-EVIDENCE.md).
+
+## Strict ADM integration (host development)
+Use `python3 tools/trust/adm_download.py DATABASE PRIVATE_WORKSPACE SOURCE PACKAGE SHA256 SDK_BUILD_TOOLS REVIEWED_ADM_BINARY ADM_BINARY_SHA256` with a reviewed strict-size candidate from [UCLI PR #97](https://github.com/GoreeCloud/UCLI-tools/pull/97). Private job key binds exact catalog and binary; all output must pass SDK identity verification. See [evidence](docs/ADM-DOWNLOAD-EVIDENCE.md). No install authorization.

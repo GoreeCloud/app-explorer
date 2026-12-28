@@ -1,6 +1,6 @@
 # App Explorer — UPSTREAM-AUDIT
 
-Document revision: rev.9 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:47:25+00:00 | Status: Documentation-only plan | Location: docs/UPSTREAM-AUDIT.md
+Document revision: rev.10 | Edition: 0.1.0 (planning) | Last edited: 2026-12-28T02:15:06+00:00 | Status: Documentation-only plan | Location: docs/UPSTREAM-AUDIT.md
 
 Research candidates (not imports): https://gitlab.com/fdroid/fdroidclient ; https://gitlab.com/fdroid/fdroidserver ; https://codeberg.org/droidify/client ; https://github.com/NeoApplications/Neo-Store ; https://github.com/ImranR98/Obtainium ; https://github.com/accrescent ; https://android.googlesource.com/platform/tools/apksig/ ; https://github.com/GoreeCloud/apk-installer . I will pin exact commits/tags, validate origin/signatures where available, inspect architecture, protocol APIs, tests, dependencies, license/NOTICE and maintenance, audit vulnerabilities and compare independent implementation, dependency use, fork or import. Preserve authorship and attribution, SBOM and immutable provenance; no code admission before review. Verify current Android official PackageInstaller docs and developer distribution policy at https://developer.android.com/reference/android/content/pm/PackageInstaller . No claim of exact-revision inspection yet.
 
@@ -24,3 +24,5 @@ Checkpoint 06: 15 sample APK identities verified using installed SDK Build Tools
 Checkpoint 07: publisher's documented Guardian mirror and primary endpoints validated with real artifact fallback; Android platform attrs_manifest.xml reviewed for permission qualifiers. No imported code or completed exact upstream licensing audit. [Evidence](SENTINEL-DELTA-EVIDENCE.md).
 
 Checkpoint 08: prior reviewed publisher pins and endpoints reused and compared with enrolled source records. New acquisition evidence for 14 sources, c:geo timeout. No upstream code import or completed exact source/license audit.
+
+Checkpoint 09: UCLI ADM owner main 86e928a8a9ea508d86c2c144eaec948d8d9a9735 reviewed; strict candidate [PR #97](https://github.com/GoreeCloud/UCLI-tools/pull/97). Reuse existing engine via opt-in CLI, no code copied. Native bridge and exact upstream licensing audit pending.

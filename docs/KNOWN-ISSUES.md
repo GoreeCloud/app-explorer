@@ -1,6 +1,6 @@
 # App Explorer — KNOWN-ISSUES
 
-Document revision: rev.9 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T22:47:25+00:00 | Status: Documentation-only plan | Location: docs/KNOWN-ISSUES.md
+Document revision: rev.10 | Edition: 0.1.0 (planning) | Last edited: 2026-12-28T02:15:06+00:00 | Status: Documentation-only plan | Location: docs/KNOWN-ISSUES.md
 
 Open planning gaps: 20 candidate endpoints/fingerprints/live signed indexes unverified; no authoritative popularity ranking; some candidates may not qualify; current Android distribution and update restrictions require confirmation; exact upstream code and license audits pending; APK Installer shared contracts and CI/device maturity require verification; GC UI/MIPS/Codi capability and adapter qualification pending; no implemented app, benchmark, integration, release, deployment or final brand assets. Preserve and track via the project work register; never mark these done without evidence.
 
@@ -19,3 +19,5 @@ Checkpoint 06: Guardian mirror 404 mitigated manually; automatic failover and qu
 Checkpoint 07: only two of fifteen sources have approved host fetch origin sets. Recovery authenticates catalog but cannot prove mirror repaired; automatic hold limited to completed size/digest contradictions, not every metadata/signature/SDK rejection. No per-endpoint suppression, network sandbox/DNS pinning, automatic event retention policy, variant hold labels or production install lock. Local receipts are unsigned; Permission Delta observes static declarations, not runtime behavior or signer rotation. License/maintenance audit, live publisher diff, native bridge and all production qualification remain open.
 
 Checkpoint 08: 15 host origin sets supersede two-source limitation; 14 new acquisitions passed, c:geo timed out despite HTTP 200, earlier verified sample retained. No persistent download manager/resume, full endpoint recovery, portable receipt auth, actual installed-app inventory, signer rotation, device compatibility, native UI, Codi bridge or production qualification. Exact source/license audits and live publisher diff pending.
+
+Checkpoint 09: c:geo prior timeout resolved in separate ADM candidate test. Strict adapter generic failure does not auto-hold because typed integrity evidence absent; original source_fetch retains hold policy. No native queue, disk quota/retention, signed binary distribution, full source/license audit, live publisher diff or Android/Codi bridge. No installed binary replacement or production trust.
