@@ -1,0 +1,9 @@
+<resources>
+    <color name="page">#FBFCFC</color>
+    <color name="start">#067F90</color>
+    <style name="Theme.Explorer" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:windowSplashScreenBackground">@color/start</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/explorer_launcher_foreground</item>
+    </style>
+</resources>
