@@ -42,6 +42,16 @@ class FetchTests(unittest.TestCase):
         self.assertEqual([a["status"] for a in r["transport_attempts"]],["unavailable","verified"])
         self.assertEqual(len(self.calls),2)
         self.assertIsNone(cs.status(self.db,NOW)[0].get("hold"))
+    def test_large_file_gets_more_time_within_the_same_limits(self):
+        with patch.object(sf.subprocess,"run") as run:
+            run.return_value.stdout="200";run.return_value.returncode=0
+            for size,seconds in ((1,75),(171*1024*1024,246)):
+                sf.transport("https://a.example/x",pathlib.Path("unused"),size)
+                args,options=run.call_args
+                self.assertEqual(args[0][args[0].index("--max-time")+1],str(seconds))
+                self.assertEqual(args[0][args[0].index("--max-filesize")+1],str(size))
+                self.assertGreater(options["timeout"],seconds)
+        self.assertEqual(sf.MAX_TRANSFER,sf.ap.MAX_APK)
     def test_digest_contradiction_holds_no_retry(self):
         with self.assertRaises(cp.Rejected):self.run_fetch([(0,200,b"x"*len(PAYLOAD))])
         self.assertEqual(len(self.calls),1)

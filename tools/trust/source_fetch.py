@@ -36,14 +36,16 @@ ORIGINS = {
 # Reviewed, but only used when a person adds them. Everything else is a default.
 OPTIONAL = frozenset(('FUTO',))
 DEFAULTS = tuple(sorted(set(ORIGINS) - OPTIONAL))
-MAX_TRANSFER = 128 * 1024 * 1024
+MAX_TRANSFER = ap.MAX_APK  # never fetch what the inspector would refuse for its size
 
 def transport(url, path, size):
     # -q first prevents user curl config; explicit HTTPS only, no redirects or proxies.
+    # Large files get more time, at no less than about 1 MiB per second.
+    seconds=75+size//(1024*1024)
     result=subprocess.run(["/usr/bin/curl","-q","--silent","--show-error",
-        "--noproxy","*","--proto","=https","--connect-timeout","10","--max-time","75",
+        "--noproxy","*","--proto","=https","--connect-timeout","10","--max-time",str(seconds),
         "--max-filesize",str(size),"--output",str(path),"--write-out","%{http_code}",url],
-        capture_output=True,text=True,timeout=80)
+        capture_output=True,text=True,timeout=seconds+5)
     code=result.stdout.strip()
     cp.require(re.fullmatch(r"[0-9]{3}",code) is not None,"invalid transport response")
     return result.returncode,int(code)
