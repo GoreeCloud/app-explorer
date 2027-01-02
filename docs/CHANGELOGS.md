@@ -39,3 +39,6 @@ Hide sources not updated in 30 days. Make FUTO optional and add IronFox as a def
 
 ## 2027-01-02 — Android preview 0.1.0-dev.1
 First Android app, built from the approved drawings. It reads the 15 sources on the phone, with streamed lists and per-app differences, and installs only files that match the signed list. Engine, rules, database and installer tests. The documentation test now expects the honest status of a preview without a release. No release.
+
+## 2027-01-02 — Android preview 0.1.0-dev.2
+Screenshots on app pages, with a large view to swipe through. Pictures with spaces or other letters in their names load too, and a picture that failed for lack of a connection is asked for again. Clearing the search field keeps the keyboard. 1 test added. No release.

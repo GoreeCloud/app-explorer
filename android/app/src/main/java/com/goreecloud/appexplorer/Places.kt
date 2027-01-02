@@ -214,7 +214,7 @@ internal fun Search(explorer: Explorer, asks: Asks, pad: PaddingValues, onBack: 
                         BasicTextField(text, { text = it.take(80) }, Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "Search apps" }, singleLine = true, textStyle = words(16.sp, 500).copy(color = ink.ink),
                             cursorBrush = SolidColor(ink.main), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search))
                     }
-                    if (text.isNotEmpty()) RoundGlyph(G.Close, "Clear", { text = "" }) else Spacer(Modifier.width(48.dp))
+                    if (text.isNotEmpty()) RoundGlyph(G.Close, "Clear", { text = ""; focus.requestFocus() }) else Spacer(Modifier.width(48.dp))
                 }
             }
         }

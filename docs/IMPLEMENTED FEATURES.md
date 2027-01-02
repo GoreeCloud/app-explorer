@@ -38,3 +38,6 @@ Host reference only. Search, variants and Source Fusion hide sources not updated
 
 ## Android preview 0.1.0-dev.1 — January 2, 2027
 Kotlin and Compose, Android 12 and later. Setup, Discover, search with filters, app pages, Library, Updates, Sources, settings, three tips and three animations, from the founder-approved drawings. The engine checks the pinned signature, age and rollback, streams a whole list, and applies publisher differences app by app. Installing uses the App Store installer: exact size and SHA-256, then name, version, signers and permissions, then Android's own question. Daily checks and one notification are optional. See [evidence and limits](ANDROID-EVIDENCE.md).
+
+## Android preview 0.1.0-dev.2 — January 2, 2027
+Screenshots on app pages: each is shown only when its hash matches the signed list, and loads when it comes into view. If the chosen source has none, those of another source are shown with its name. An app without any says so.
