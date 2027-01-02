@@ -29,7 +29,7 @@ A copy of the checkpoint 08 store was updated with `--confirm`, so every diff re
 | KDE | Updated, confirmed equal | Diff | 4 / 4 |
 | SimpleX | Updated, confirmed equal | Diff | 2 / 0 |
 | Fedilab | Updated, confirmed equal | Diff | 1 / 0 |
-| Guardian | Updated | Full; the listed diff was not available | 0 / 0 |
+| Guardian | Updated | Full; the mirror lacked the listed diff | 0 / 0 |
 | MM20 | Updated | Full; stored version no longer a diff base | 1 / 2 |
 | Bitwarden | Unchanged since December; full catalog confirmed equal | Signed entry and full | 0 / 0 |
 | Cryptomator | Unchanged since December; full catalog confirmed equal | Signed entry and full | 0 / 0 |
@@ -40,7 +40,7 @@ A copy of the checkpoint 08 store was updated with `--confirm`, so every diff re
 | c:geo | Unchanged since December; full catalog confirmed equal | Signed entry and full | 0 / 0 |
 | microG | Unchanged since December; full catalog confirmed equal | Signed entry and full | 0 / 0 |
 
-Guardian's signed entry lists a diff that its server answers with "not found". The full catalog was used instead, as designed. MM20 no longer lists the stored version as a diff base.
+Guardian's first origin, its mirror, answers "not found" for a diff that the signed entry lists. Its primary origin has the file. The full catalog was used instead, as designed; trying the next origin for a missing diff is a possible saving. MM20 no longer lists the stored version as a diff base.
 
 ## All 15 sources in one run
 The store from the F-Droid test then accepted the other 14 sources in one run, with F-Droid rechecked as current: 6,760 source-package rows, 6,257 distinct package IDs, 20,006 releases, 502 IDs in more than one source, 181 with more than one declared signer set. Zero holds, integrity check ok, zero foreign-key errors. An immediate second run found all 15 unchanged, downloading 43,633 bytes in 12 seconds.
