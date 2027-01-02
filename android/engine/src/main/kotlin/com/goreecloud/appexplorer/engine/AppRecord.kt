@@ -5,7 +5,10 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonPrimitive
 
 /** A picture that the signed list names. It is shown only when its hash is right. */
-data class Picture(val path: String, val sha256: String, val size: Long)
+data class Picture(val path: String, val sha256: String, val size: Long) {
+    /** The path as a web address. Some makers use spaces or letters that an address can't carry as they are. */
+    val address: String get() = java.net.URI(null, null, path, null).toASCIIString()
+}
 
 data class Permission(val name: String, val lastAndroid: Int?)
 
@@ -46,7 +49,8 @@ class Languages(tags: List<String>) {
 
 /** Reads one app. What decides about safety must be there and right. Names and words are only for showing, so they may be missing. */
 class RecordReader(private val languages: Languages) {
-    private val picturePath = Regex("/[A-Za-z0-9_./+~=-]{1,500}")
+    private val picturePath = Regex("/[^/\\\\\\p{Cntrl}][^\\\\\\p{Cntrl}]{0,498}")
+    private val screens = listOf("phone", "sevenInch", "tenInch")
 
     /** Null for a plain file that isn't an app. F-Droid lists those under their hash. */
     fun read(id: String, json: JsonObject): AppRecord? {
@@ -64,7 +68,7 @@ class RecordReader(private val languages: Languages) {
         return AppRecord(
             id, words(meta, "name", 120) ?: id, words(meta, "summary", 200).orEmpty(), plain(words(meta, "description", 20_000).orEmpty()),
             local(meta.partOrNull("icon"))?.let { picture(it as? JsonObject) },
-            (local(meta.partOrNull("screenshots")?.partOrNull("phone")) as? JsonArray).orEmpty().take(8).mapNotNull { picture(it as? JsonObject) },
+            (local(meta.partOrNull("screenshots")?.let { all -> screens.firstNotNullOfOrNull(all::partOrNull) }) as? JsonArray).orEmpty().take(8).mapNotNull { picture(it as? JsonObject) },
             strings(meta.get("categories")), time(meta, "added"), time(meta, "lastUpdated"), meta.textOrNull("license")?.take(80),
             link(meta, "sourceCode"), link(meta, "webSite"), link(meta, "issueTracker"), meta.textOrNull("authorName")?.take(120), releases,
         )
@@ -113,7 +117,7 @@ class RecordReader(private val languages: Languages) {
     fun trim(json: JsonObject): JsonObject {
         val meta = json.partOrNull("metadata") ?: return json
         for (name in listOf("name", "summary", "description", "icon", "featureGraphic", "promoGraphic", "tvBanner", "video")) meta.partOrNull(name)?.let(::trimLocal)
-        meta.partOrNull("screenshots")?.let { all -> all.keySet().toList().forEach { if (it == "phone") all.partOrNull(it)?.let(::trimLocal) else all.remove(it) } }
+        meta.partOrNull("screenshots")?.let { all -> val keep = screens.firstOrNull(all::has); all.keySet().toList().forEach { if (it == keep) all.partOrNull(it)?.let(::trimLocal) else all.remove(it) } }
         json.partOrNull("versions")?.entrySet()?.forEach { (_, one) -> (one as? JsonObject)?.partOrNull("whatsNew")?.let(::trimLocal) }
         return json
     }

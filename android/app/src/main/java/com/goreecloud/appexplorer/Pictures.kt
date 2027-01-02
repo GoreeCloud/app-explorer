@@ -31,6 +31,7 @@ import com.goreecloud.appexplorer.engine.Picture
 import com.goreecloud.appexplorer.engine.PlainWeb
 import com.goreecloud.appexplorer.engine.Rejected
 import com.goreecloud.appexplorer.engine.Sources
+import com.goreecloud.appexplorer.engine.Why
 import com.goreecloud.appexplorer.engine.hex
 import java.io.File
 import java.io.IOException
@@ -45,7 +46,7 @@ internal class Pictures private constructor(context: Context) {
     private val folder = File(context.cacheDir, "pictures").apply { mkdirs() }
     private val fetch = Fetch(PlainWeb("AppExplorer"))
     private val lines = Semaphore(4)
-    private val ready = object : LruCache<String, ImageBitmap>(24 * 1024 * 1024) { override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4 }
+    private val ready = object : LruCache<String, ImageBitmap>(36 * 1024 * 1024) { override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4 }
     private val missing = HashSet<String>()
 
     fun kept(picture: Picture, side: Int): ImageBitmap? = ready["${picture.sha256} $side"]
@@ -61,7 +62,7 @@ internal class Pictures private constructor(context: Context) {
                 lines.withPermit {
                     val part = File.createTempFile("part", null, folder)
                     try {
-                        fetch.listed(from.bases, Listed(picture.path, picture.size, picture.sha256, 0), part)
+                        fetch.listed(from.bases, Listed(picture.address, picture.size, picture.sha256, 0), part)
                         part.renameTo(file)
                     } finally { part.delete() }
                 }
@@ -71,8 +72,9 @@ internal class Pictures private constructor(context: Context) {
                 return@withContext null
             }
             read(file, side)?.asImageBitmap()?.also { ready.put("${picture.sha256} $side", it) }
-        } catch (_: Rejected) {
-            synchronized(missing) { missing += picture.sha256 }
+        } catch (e: Rejected) {
+            // A wrong file is not asked for again. A line that broke is.
+            if (e.why != Why.UNREACHABLE) synchronized(missing) { missing += picture.sha256 }
             null
         } catch (_: IOException) {
             null

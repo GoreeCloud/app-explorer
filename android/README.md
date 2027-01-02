@@ -25,7 +25,7 @@ Permissions that Android itself adds for apps made for older versions are taken 
 
 ## What leaves the phone
 
-Requests to the sources that are on: their lists, icons and app files. They see the phone's internet address. There is no account, no tracking and no server of ours. The list of installed apps stays on the phone. Redirects are not followed, and everything is encrypted.
+Requests to the sources that are on: their lists, pictures and app files. They see the phone's internet address. There is no account, no tracking and no server of ours. The list of installed apps stays on the phone. Redirects are not followed, and everything is encrypted.
 
 ## Not there yet
 

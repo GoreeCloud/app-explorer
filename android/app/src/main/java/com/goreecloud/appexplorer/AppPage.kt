@@ -69,6 +69,7 @@ internal fun AppPage(explorer: Explorer, id: String, asks: PageAsks, pad: Paddin
             }
             if (step != null) Way(app.name, offer, step, mine, explorer, asks)
             else Buttons(offer, mine, list, asks)
+            Screenshots(offer, list)
             Heading("Where you can get it")
             list.forEach { one ->
                 val key = mine?.let { m -> list.firstOrNull { it.source.id == m.offer?.source?.id }?.release?.signers }
@@ -102,6 +103,7 @@ internal fun AppPage(explorer: Explorer, id: String, asks: PageAsks, pad: Paddin
             if (app.about.isNotEmpty()) { Heading("About this app"); More(app.about) }
             Heading("Good to know")
             app.maker?.let { Text("Made by $it", Modifier.padding(bottom = 6.dp), style = words(15.sp)) }
+            if (shotsOf(offer, list) == null) Text("Its sources have no screenshots of it.", Modifier.padding(bottom = 6.dp), style = words(15.sp), color = ink.quiet)
             Text("Last update ${ago(app.updated)}", Modifier.padding(bottom = 6.dp), style = words(15.sp), color = ink.quiet)
             app.code?.let { one -> Lead("Source code", host(one), { asks.link(one) }, G.Code) }
             app.site?.let { one -> Lead("Website", host(one), { asks.link(one) }, G.Info) }

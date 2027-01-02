@@ -220,6 +220,23 @@ class EngineTest {
         assertEquals(listOf("1 more permission"), Words.added(emptyList(), listOf(p + "SOMETHING_NEW")))
     }
 
+    @Test fun findsTheScreenshots() {
+        fun read(shots: String): List<Picture> {
+            val reader = RecordReader(Languages(listOf("de-DE")))
+            val json = StrictJson.parse("""{"metadata":{"added":1,"lastUpdated":2,"screenshots":{$shots}},"versions":{${version(hash('1'), 1)}}}""".toByteArray())
+            val before = reader.read("a.one", json)!!.pictures
+            assertEquals("the same after the other languages are gone", before, reader.read("a.one", reader.trim(json))!!.pictures)
+            return before
+        }
+        fun one(name: String, c: Char, size: Long = 9) = """{"name":"$name","sha256":"${hash(c)}","size":$size}"""
+        assertEquals("the phone's language first", listOf("/de/1.png"), read(""""phone":{"en-US":[${one("/en/1.png", '1')}],"de-DE":[${one("/de/1.png", '2')}]}""").map { it.path })
+        assertEquals("another language is better than none", 2, read(""""phone":{"fr":[${one("/fr/1.png", '1')},${one("/fr/2.png", '2')}]}""").size)
+        assertEquals("a tablet's when there are none for phones", listOf("/t/1.png"), read(""""wear":{"en-US":[${one("/w/1.png", '1')}]},"tenInch":{"en-US":[${one("/t/1.png", '2')}]}""").map { it.path })
+        assertEquals("only what can be shown and checked", listOf("/ok 1.png"), read(""""phone":{"en-US":[${one("/../x.png", '1')},${one("x.png", '2')},${one("//x.test/a.png", '3')},${one("/big.png", '4', 99_000_000)},${one("/ok 1.png", '5')}]}""").map { it.path })
+        assertEquals("/a%20(1)/%C3%BC%23%3F%25.png", Picture("/a (1)/\u00fc#?%.png", hash('1'), 1).address)
+        assertEquals("/a.one/en-US/phoneScreenshots/1_x=.png", Picture("/a.one/en-US/phoneScreenshots/1_x=.png", hash('1'), 1).address)
+    }
+
     @Test fun showsPlainWords() = assertEquals("Hello\n• one\n• two & more", plain("<b>Hello</b><br><ul><li>one</li><li>two &amp; more</li></ul><script src='x'></script>"))
 
     @Test fun everySourceIsFixedAndEncrypted() {
