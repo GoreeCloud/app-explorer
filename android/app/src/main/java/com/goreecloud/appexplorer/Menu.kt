@@ -120,7 +120,7 @@ private class TextMenu : TextContextMenuProvider {
     }
 }
 
-/** Lets a menu use the chosen words without touching the phone's clipboard. */
+/** Lets a menu use the chosen words without touching the phone's clipboard. Only for words that are shown: a field needs Android's own one. */
 private class Borrowed(private val real: Clipboard) : Clipboard by real {
     var next: ((String) -> Unit)? = null
     override suspend fun setClipEntry(clipEntry: ClipEntry?) {
@@ -143,7 +143,7 @@ internal fun OwnMenu(modifier: Modifier = Modifier, onFind: ((String) -> Unit)? 
     val menu = remember { TextMenu() }
     var here by remember { mutableStateOf<LayoutCoordinates?>(null) }
     Box(modifier.onGloballyPositioned { here = it }) {
-        CompositionLocalProvider(LocalTextContextMenuToolbarProvider provides menu, LocalTextContextMenuDropdownProvider provides menu, LocalClipboard provides clipboard, content = content)
+        CompositionLocalProvider(LocalTextContextMenuToolbarProvider provides menu, LocalTextContextMenuDropdownProvider provides menu, LocalClipboard provides (if (onPasted == null) clipboard else real), content = content)
         val one = menu.shown
         val at = here
         if (one != null && at != null && at.isAttached) {

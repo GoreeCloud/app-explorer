@@ -100,7 +100,7 @@ internal class UpdatesWidget : Widget() {
         return RemoteViews(context.packageName, R.layout.widget_updates).apply {
             text(R.id.number, what.number?.toString())
             setViewVisibility(R.id.tick, if (what.number == null && known) View.VISIBLE else View.GONE)
-            text(R.id.title, what.title); text(R.id.line, what.line.takeIf { !low || what.button == null }); text(R.id.button, what.button)
+            text(R.id.title, what.title); text(R.id.line, what.line); text(R.id.button, what.button.takeIf { !low })
             setOnClickPendingIntent(android.R.id.background, opens(context, Place.Updates.name))
         }
     }

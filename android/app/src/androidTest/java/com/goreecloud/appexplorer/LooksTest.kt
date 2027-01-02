@@ -44,7 +44,7 @@ class LooksTest {
     @Before fun begin() { assumeTrue(Build.HARDWARE in setOf("ranchu", "goldfish")) }
     @After fun end() { shell("wm size reset"); shell("wm density reset"); shell("cmd uimode night no"); shell("pm uninstall $sample") }
 
-    private fun app(name: String, line: String, code: Long, hash: Char, signer: String, more: String = "", about: String = "", news: String = "") = StrictJson.parse("""{"metadata":{"added":${now - 1000},"lastUpdated":${now - 86_400_000},"name":{"en-US":"$name"},"summary":{"en-US":"$line"},
+    private fun app(name: String, line: String, code: Long, hash: Char, signer: String, more: String = "", about: String = "", news: String = "") = StrictJson.parse("""{"metadata":{"added":${now - 1000},"lastUpdated":${now - 86_400_000},"name":{"en-US":"$name"},"summary":{"en-US":"$line"},"icon":{"en-US":{"name":"/i.png","sha256":"${"9".repeat(64)}","size":9}},
         "description":{"en-US":"$about"},"license":"GPL-3.0-only","categories":["Internet"],"sourceCode":"https://example.org/$name"},"versions":{"${hash.toString().repeat(64)}":{"added":1,"whatsNew":{"en-US":"$news"},"file":{"name":"/a.apk","sha256":"${hash.toString().repeat(64)}","size":14000000},
         "manifest":{"versionName":"$code","versionCode":$code,"signer":{"sha256":["$signer"]}$more}}}}""".toByteArray())
 
