@@ -26,13 +26,15 @@ def catalog_variants(db, package, now_ms):
         cp.require(len(pins)==len(set(pins)),"duplicate signer")
         state="held" if hold else "unavailable" if ts is None or expires is None else "future" if ts>now_ms+300000 else "stale" if expires<now_ms else "cached"
         result.append({"source":source,"sha256":cp.digest(sha),"version_code":version,
-                       "size":size,"declared_signers":pins,"repository_pin":cp.digest(pin),"state":state})
+                       "size":size,"declared_signers":pins,"repository_pin":cp.digest(pin),"state":state,
+                       "shown":cs.shown(ts,now_ms)})
     return result
 
 def fusion(db,package,now_ms):
     groups={}
+    # Discovery hides old sources. Review below still explains them for an installed app.
     for row in catalog_variants(db,package,now_ms):
-        groups.setdefault(tuple(row["declared_signers"]),[]).append(row)
+        if row["shown"]:groups.setdefault(tuple(row["declared_signers"]),[]).append(row)
     return {"package":package,"evidence_scope":"catalog_declared_signers_only",
             "signer_groups":[{"declared_signers":list(k),"releases":v} for k,v in sorted(groups.items())],
             "installation_authorized":False}

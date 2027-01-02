@@ -17,6 +17,9 @@ import catalog_probe as cp
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}")
 PACKAGE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+")
 MAX_RELEASES = 250_000
+# Founder rule: a source its publisher has not updated in this time is not shown.
+# Trust limits stay separate and may be stricter, never looser.
+SHOW_DAYS = 30
 SCHEMA = """
 CREATE TABLE sources (
  id TEXT PRIMARY KEY, pin TEXT NOT NULL,
@@ -317,9 +320,13 @@ def ingest(path, source, classes, jar, artifact, now_ms, max_days=30, diff=False
         return {"source":source,"status":"accepted","timestamp":ts,
                 "packages":len(packages),"releases":len(releases),"non_apk":len(non_apk)}
 
+def shown(timestamp, now_ms):
+    return timestamp is not None and now_ms-timestamp<=SHOW_DAYS*cp.DAY_MS
+
 def status(path, now_ms):
     with connection(path) as db:
         return [{"source":r[0],"timestamp":r[1],"packages":r[2],"releases":r[3],
+                 "shown":shown(r[1],now_ms),
                  "state":"held" if r[5] is not None else "empty" if r[1] is None else "stale" if now_ms>r[4]
                  else "future" if r[1]>now_ms+300_000 else "cached"}
                 for r in db.execute("SELECT s.id,s.timestamp,s.package_count,s.release_count,s.expires,h.reason "
@@ -335,18 +342,20 @@ def search(path, query, now_ms, limit=30):
         rows=db.execute("""SELECT a.source,a.package,a.names,
             CASE WHEN h.reason IS NOT NULL THEN 'held' WHEN s.expires<? THEN 'stale' WHEN s.timestamp>? THEN 'future' ELSE 'cached' END
             FROM app_search a JOIN sources s ON a.source=s.id LEFT JOIN source_holds h ON h.source=s.id
-            WHERE app_search MATCH ? ORDER BY bm25(app_search),a.package,a.source LIMIT ?""",
-            (now_ms,now_ms+300000,expression,limit))
+            WHERE app_search MATCH ? AND s.timestamp>=? ORDER BY bm25(app_search),a.package,a.source LIMIT ?""",
+            (now_ms,now_ms+300000,expression,now_ms-SHOW_DAYS*cp.DAY_MS,limit))
         return [{"source":r[0],"package":r[1],"names":r[2],"state":r[3]} for r in rows]
 
-def variants(path, package):
+def variants(path, package, now_ms):
     cp.require(isinstance(package,str) and len(package)<=255 and PACKAGE.fullmatch(package),
                "invalid package ID")
     with connection(path) as db:
         return [{"source":r[0],"sha256":r[1],"version_code":r[2],
                  "size":r[3],"declared_signers":json.loads(r[4])}
-                for r in db.execute("SELECT source,sha,version_code,size,declared_signers "
-                "FROM releases WHERE package=? ORDER BY version_code DESC,source,sha LIMIT 500",(package,))]
+                for r in db.execute("SELECT r.source,r.sha,r.version_code,r.size,r.declared_signers "
+                "FROM releases r JOIN sources s ON r.source=s.id WHERE r.package=? AND s.timestamp>=? "
+                "ORDER BY r.version_code DESC,r.source,r.sha LIMIT 500",
+                (package,now_ms-SHOW_DAYS*cp.DAY_MS))]
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -372,7 +381,7 @@ def main():
         elif a.command=="enroll":enroll(a.database,a.source,a.pin);result={"status":"enrolled"}
         elif a.command=="ingest":result=ingest(a.database,a.source,a.classes,a.jar,a.artifact,now,diff=a.diff,recover=a.recover)
         elif a.command=="search":result=search(a.database,a.query,now)
-        elif a.command=="variants":result=variants(a.database,a.package)
+        elif a.command=="variants":result=variants(a.database,a.package,now)
         else:result=status(a.database,now)
         print(json.dumps(result,sort_keys=True))
     except (ValueError,TypeError,OSError,sqlite3.Error,RecursionError,subprocess.SubprocessError):

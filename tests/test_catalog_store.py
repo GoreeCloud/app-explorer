@@ -207,9 +207,27 @@ class StoreTests(unittest.TestCase):
         a=catalog(NOW-1000);a["packages"]["org.example.app"]["metadata"]["name"]={"en-US":"Signal Garden","de":"Garten"}
         j,f=self.signed(NOW-1000,a);self.ingest(j,f)
         self.assertEqual(cs.search(self.db,"sig gar",NOW)[0]["package"],"org.example.app")
-        self.assertEqual(cs.search(self.db,"garten",NOW+31*cp.DAY_MS)[0]["state"],"stale")
+        # Past the publisher's own limit but within 30 days: shown with a label.
+        with cs.connection(self.db) as d:d.execute("UPDATE sources SET expires=?",(NOW+14*cp.DAY_MS,))
+        self.assertEqual(cs.search(self.db,"garten",NOW+20*cp.DAY_MS)[0]["state"],"stale")
         self.assertEqual(cs.search(self.db,'signal OR nonexistent',NOW),[])
-        self.assertEqual(cs.variants(self.db,"org.example.app")[0]["declared_signers"],[SIGNER])
+        self.assertEqual(cs.variants(self.db,"org.example.app",NOW)[0]["declared_signers"],[SIGNER])
+    def test_source_not_updated_in_30_days_is_not_shown(self):
+        signed=NOW-1000
+        j,f=self.signed(signed);self.ingest(j,f)
+        last=signed+30*cp.DAY_MS
+        self.assertEqual(len(cs.search(self.db,"example",last)),1)
+        self.assertEqual(len(cs.variants(self.db,"org.example.app",last)),1)
+        self.assertTrue(cs.status(self.db,last)[0]["shown"])
+        self.assertEqual(cs.search(self.db,"example",last+1),[])
+        self.assertEqual(cs.variants(self.db,"org.example.app",last+1),[])
+        self.assertEqual((cs.status(self.db,last+1)[0]["shown"],cs.status(self.db,last+1)[0]["state"]),(False,"stale"))
+    def test_hidden_source_returns_after_an_update(self):
+        later=NOW+40*cp.DAY_MS
+        j,f=self.signed(NOW-1000);self.ingest(j,f)
+        self.assertEqual(cs.search(self.db,"example",later),[])
+        j,f=self.signed(later-1000);self.ingest(j,f,now=later)
+        self.assertEqual(len(cs.search(self.db,"example",later)),1)
     def test_search_bad_input(self):
         for q in ("", "***", "x "*13):
             with self.subTest(q=q),self.assertRaises(cp.Rejected):cs.search(self.db,q,NOW)

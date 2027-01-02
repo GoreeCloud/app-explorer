@@ -22,6 +22,7 @@ ORIGINS = {
     'FUTO': ('39d47869d29cbfce4691d9f7e6946a7b6d7e6ff4883497e6e675744ecdfa6d6d', ('https://app.futo.org/fdroid/repo',)),
     'Fedilab': ('11f0a69910a4280e2cd3ccc3146337d006be539b18e1a9feace15ff757a94feb', ('https://fdroid.fedilab.app/repo',)),
     'Guardian': ('b7c2eefd8dac7806af67dfcd92eb18126bc08312a7f2d6f3862e46013c7a6135', ('https://guardianproject.github.io/fdroid-repo/fdroid/repo', 'https://guardianproject.info/fdroid/repo')),
+    'IronFox': ('c5e291b5a571f9c8cd9a9799c2c94e02ec9703948893f2ca756d67b94204f904', ('https://fdroid.ironfoxoss.org/fdroid/repo',)),
     'IzzyOnDroid': ('3bf0d6abfeae2f401707b6d966be743bf0eee49c2561b9ba39073711f628937a', ('https://apt.izzysoft.de/fdroid/repo',)),
     'KDE': ('13784ba6c80ff4e2181e55c56f961eed5844cea16870d3b38d58780b85e1158f', ('https://cdn.kde.org/android/stable-releases/fdroid/repo',)),
     'MM20': ('156fbab952f6996415f198f3f29628d24b30e725b0f07a2b49c3a9b5161eee1a', ('https://fdroid.mm20.de/repo',)),
@@ -32,6 +33,9 @@ ORIGINS = {
     'cgeo': ('370bb4d550c391d5dccb6c81fd82fda4892964764e085a09b7e075e9bad5ed98', ('https://fdroid.cgeo.org/fdroid/repo',)),
     'microG': ('9bd06727e62796c0130eb6dab39b73157451582cbd138e86c468acc395d14165', ('https://microg.org/fdroid/repo',)),
 }
+# Reviewed, but only used when a person adds them. Everything else is a default.
+OPTIONAL = frozenset(('FUTO',))
+DEFAULTS = tuple(sorted(set(ORIGINS) - OPTIONAL))
 MAX_TRANSFER = 128 * 1024 * 1024
 
 def transport(url, path, size):

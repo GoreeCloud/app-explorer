@@ -177,14 +177,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("database", type=Path)
     p.add_argument("classes", type=Path)
-    p.add_argument("source", nargs="+", help="enrolled source IDs, or 'all'")
+    p.add_argument("source", nargs="+", help="enrolled source IDs, or 'all' for every default source")
     p.add_argument("--confirm", action="store_true",
                    help="also download the full catalog and compare it with the diff result")
     p.add_argument("--recover", action="store_true",
                    help="re-authenticate a held source from its full catalog")
     a = p.parse_args()
     failed = False
-    for source in sorted(sf.ORIGINS) if a.source == ["all"] else a.source:
+    for source in sf.DEFAULTS if a.source == ["all"] else a.source:
         began = time.monotonic()
         try:
             receipt = sync(a.database, source, a.classes, time.time_ns() // 1_000_000,

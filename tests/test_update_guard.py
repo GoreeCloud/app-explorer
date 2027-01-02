@@ -37,7 +37,15 @@ class GuardTests(unittest.TestCase):
     def test_pin_mismatch(self):
         self.old["catalog"]["repository_pin"]="0"*64;self.assertIn("repository_pin_differs",self.rows()[2]["reasons"])
     def test_no_authority(self):self.assertFalse(ug.review(self.db,self.old,NOW)["installation_authorized"])
-    def test_exact_origin_count(self):self.assertEqual(len(sf.ORIGINS),15)
+    def test_exact_default_count(self):
+        self.assertEqual(len(sf.DEFAULTS),15)
+        self.assertLessEqual(sf.OPTIONAL,set(sf.ORIGINS));self.assertNotIn("FUTO",sf.DEFAULTS)
+    def test_old_source_hidden_from_fusion_but_explained_in_review(self):
+        with cs.connection(self.db) as c:
+            c.execute("UPDATE sources SET timestamp=?,expires=? WHERE id='one'",(NOW-31*cp.DAY_MS,NOW-cp.DAY_MS))
+        groups=ug.fusion(self.db,PKG,NOW)["signer_groups"]
+        self.assertEqual({r["source"] for g in groups for r in g["releases"]},{"two"})
+        self.assertEqual(self.rows()[2]["reasons"],["source_stale"])
     def test_invalid_package(self):
         with self.assertRaises(cp.Rejected):ug.fusion(self.db,"../bad",NOW)
 if __name__=="__main__":unittest.main(verbosity=2)
