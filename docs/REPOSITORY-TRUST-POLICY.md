@@ -1,5 +1,36 @@
 # App Explorer — REPOSITORY-TRUST-POLICY
 
-Document revision: rev.1 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T14:38:08+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-TRUST-POLICY.md
+Document revision: rev.12 | Edition: 0.1.0 (planning) | Last edited: 2027-01-02T00:36:45+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-TRUST-POLICY.md
 
 I distinguish repository identity, catalog authenticity, artifact hash, APK signer/lineage, publisher identity and software behavior. Default discovery is not blanket update or installation trust. Enroll independent fingerprint, authenticate entry/index-v2 and delta hash chains, atomically stage verified snapshots, enforce monotonic freshness/rollback policy, retain last verified state with stale label; isolate legacy v1 compatibility. Trust rotation requires authenticated policy/evidence and explicit consent, never automatic reset. Signed metadata can still describe malicious apps. Mirror failover only within verified metadata/origin policy; quarantine suspicious repositories; existing cached data cannot authorize stale unverified updates. Store evidence timestamps, source, algorithms, key IDs and reason codes; unknown/partial evidence must be visible. Negative fixtures: wrong key, stale/replayed index, corrupt delta, mismatched hash, hostile URL/redirect, truncation, key rotation, clock skew, same package different signer. No default candidates activated until qualified.
+
+## Development probe boundary
+A local JDK JarFile verifier consumes entry.json fully before inspecting its sole signer and pins the leaf certificate SHA-256. It checks restricted member names, declared sizes, archive size and member count. This is a private immutable input host reference, not an adversarial streaming service or production trust engine. It emits a digest receipt only after verification. JSON schema, freshness, replay and atomic catalog admission remain unimplemented; validate before enabling any sources.
+
+## Checkpoint 02 — provisional host policy
+Support observed generator versions 20002 and 30000 only. Full path exactly /index-v2.json; diff path exactly /diff/<base timestamp>.json, with signed descriptor and matching caller-supplied trusted base. Exact size (128 MiB cap), SHA-256, expiry min(30 local days, positive signed maxAge days), future tolerance five minutes. Same timestamp/different signed entry and rollback refused when a trusted baseline is supplied. No trust on arbitrary new paths, no persistence or diff application, no automatic expiry override, no default enrollment. Publisher maxAge unit: https://github.com/f-droid/fdroidserver/blob/master/examples/config.yml . Format: https://fdroid.gitlab.io/fdroidclient/libs/index/--index--/org.fdroid.index.v2/index.html and https://f-droid.org/eu/2023/03/01/new-repo-format-faster-smaller-updates.html .
+
+## Checkpoint 03
+Persist source ID, expected pin, last accepted timestamp, entry/index digest and expiry, atomically with full parsed snapshot and rows. Explicit enrollment only; no implicit replacement or pin rotation. Require signed declared record count, catalog repo timestamp match, Android package-ID syntax, version/artifact hash and size, restricted APK paths and declared signer SHA-256 set. SHA-256-keyed non-APK records matching artifact hash and bounded generic path are separate evidence, never Android releases. Reject malformed records rather than admitting partial data. Signed metadata is not actual APK verification. Database owner-only workspace and no same-UID attacker guarantee. No automatic trust in catalog-provided URLs; source ID is not yet a production origin binding.
+
+## Checkpoint 04
+Apply signed diff only to stored matching base timestamp and intact raw digest; require authenticated descriptor size/hash and target count/timestamp/semantic identity. Preserve publisher full-index digest separately from local reconstructed digest. Reconfirm full catalog at same timestamp by canonical content comparison, refuse conflicts rather than silently accepting. A contradictory signed full/diff requires future quarantine and operator recovery policy; current reference keeps last state on rejection. Synthetic tests only for incremental application, no live authenticated transition. FTS derived rows are committed with snapshot; results not installation authorization.
+
+## Checkpoint 05
+15 default-enabled discovery sources only after production qualification. APK evidence is not install authorization. Host reference checks fresh catalog row, exact size/SHA-256, actual SDK signature verification, exact declared signer set and package/version on one private artifact copy. No silent cross-signer replacement; no verified update lineage or split support.
+
+Checkpoint 06: artifact evidence includes pinned catalog digest and expiry, rechecks exact row after inspection, and rejects changed baseline. Unrecognized permission text unavailable, never empty by assumption. Receipt is local evidence only, not signed portable authorization.
+
+## Checkpoint 07
+Explicit known source and pin bound to reviewed HTTPS origin set. Only selected delivery failures permit fallback; no redirects or proxy use in host probe. Completed size/hash contradiction holds source; no fallback after such contradiction. Held sources refuse normal ingestion/artifact evidence and show held search state. Explicit operator recovery requires fresh pinned full catalog, no rollback and no pin change. Recovery does not itself prove endpoint repair. Local event history not tamper-resistant; metadata/signature/SDK failures do not yet all auto-hold; no installation transaction.
+
+## Checkpoint 08
+15 fixed provisional source/pin origin sets. Different source, even with matching signer, requires review. Different signer or pin, held/non-fresh source, equal/lower version or same artifact blocked. No lineage or compatibility inference. c:geo incomplete transfer refused without hold; no relaxation of timeout or integrity requirements.
+
+Checkpoint 09: strict ADM requires exact signed size/hash and no redirects; fixed origin, pin and catalog admission/recheck, local job locked and bound to reviewed binary digest. Partial state never install-authorized. Generic ADM failure remains unclassified and refused; no automatic hold without evidence. Original source_fetch unchanged.
+
+## Checkpoint 10
+Synchronization uses only reviewed origins and the enrolled pin. A failing, older or wrongly signed origin is recorded and the next reviewed origin is tried; this can delay an update, never admit one. A mismatching catalog download is refused without a hold, because publishers replace catalogs while clients read them. A signed diff whose result differs from the signed full catalog holds the source. Only explicit recovery of exactly that hold lets the signed full catalog replace the rebuilt snapshot. An unchanged source past its freshness limit is stale, never silently current. New signer sets are reported for review and grant nothing.
+
+## Checkpoint 11
+Showing and trusting are separate. Discovery shows a source only if its publisher signed an update within the last 30 days, a founder rule. A publisher's own shorter limit still blocks trust earlier; such a source is shown with the label stale. Update review keeps explaining a hidden source for an app that is already installed, so nobody is left without a reason. Optional sources are reviewed but never enabled by default.

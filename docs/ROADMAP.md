@@ -1,12 +1,12 @@
 # App Explorer — ROADMAP
 
-Document revision: rev.1 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T14:38:08+00:00 | Status: Documentation-only plan | Location: docs/ROADMAP.md
+Document revision: rev.2 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T21:23:51+00:00 | Status: Documentation-only plan | Location: docs/ROADMAP.md
 
 I will deliver in dependency order. Estimates are indicative effort windows for sustained development, not commitments.
 | Phase | Indicative weeks | Gate |
 |---|---|---|
 | 0 Foundation | 1–2 | scope, license, threat model, exact upstream audits, test fixtures |
-| 1 Catalog | 3–6 | authenticated index-v2/deltas, 20 qualified sources, transactional cache, local FTS |
+| 1 Catalog | 3–6 | authenticated index-v2/deltas, 15 qualified sources, transactional cache, local FTS |
 | 2 Native UI | 7–10 | accessible discovery, detail, library, sources; adaptive layouts |
 | 3 Installation | 11–14 | verified artifacts, native consent, durable jobs, signer-safe updates |
 | 4 Signature capabilities | 15–20 | Trust Passport, Source Fusion, Permission Delta, Sentinel and Update Guard |

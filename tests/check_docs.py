@@ -4,6 +4,6 @@ for name in required:
     p = Path("docs") / name
     text = p.read_text(encoding="utf-8")
     assert len(text) > 300 and "rev.1" in text or len(text)>300 and "Document revision:" in text, name
-assert len([x for x in Path("docs/REPOSITORY-REGISTRY.md").read_text().splitlines() if x.startswith("| ") and x.split("|")[1].strip().isdigit()]) == 20
+assert len([x for x in Path("docs/REPOSITORY-REGISTRY.md").read_text().splitlines() if x.startswith("| ") and x.split("|")[1].strip().isdigit()]) == 15
 assert "No application code" in Path("docs/IMPLEMENTED FEATURES.md").read_text()
-print("Documentation contract and 20 candidate rows passed; no runtime qualification.")
+print("Documentation contract and 15 provisional default candidate rows passed; no runtime qualification.")
