@@ -44,6 +44,10 @@ def transport(url, path, size):
     cp.require(re.fullmatch(r"[0-9]{3}",code) is not None,"invalid transport response")
     return result.returncode,int(code)
 
+def unavailable(rc,http):
+    # Delivery failure only; never used for a completed but contradictory transfer.
+    return http in (404,410,429,500,502,503,504) or (http==0 and rc in (6,7,28,52,55,56))
+
 def acquire(db,source,package,sha,sdk,now_ms,fetch=transport):
     cp.require(source in ORIGINS,"source origin not qualified for host fetch")
     sha=cp.digest(sha)
@@ -69,7 +73,7 @@ def acquire(db,source,package,sha,sdk,now_ms,fetch=transport):
             rc,http=fetch(base+path,target,size)
             cp.require(ap.catalog_row(db,source,package,sha,current_time())==baseline,
                        "catalog changed during transfer")
-            if http in (404,410,429,500,502,503,504) or (http==0 and rc in (6,7,28,52,55,56)):
+            if unavailable(rc,http):
                 attempts.append({"origin":base,"status":"unavailable","http":http})
                 continue
             # Size/digest contradictions on a completed HTTP 200 hold the source.

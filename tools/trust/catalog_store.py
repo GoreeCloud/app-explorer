@@ -113,7 +113,11 @@ def migrate_v2(path):
         cp.require(db.execute("PRAGMA integrity_check").fetchone()==("ok",),"database integrity")
         cp.require(not db.execute("PRAGMA foreign_key_check").fetchall(),"foreign key integrity")
 
-HOLD_REASONS = frozenset(("artifact_digest_mismatch","artifact_size_mismatch","operator_review"))
+HOLD_REASONS = frozenset(("artifact_digest_mismatch","artifact_size_mismatch","operator_review",
+                          "catalog_reconstruction_mismatch"))
+
+class Contradiction(cp.Rejected):
+    """Authenticated full catalog differs from the stored snapshot of the same signed entry."""
 
 def hold(path, source, reason, now_ms):
     cp.require(reason in HOLD_REASONS,"unknown hold reason")
@@ -276,13 +280,20 @@ def ingest(path, source, classes, jar, artifact, now_ms, max_days=30, diff=False
             existing=db.execute("SELECT raw,raw_sha,kind FROM snapshots WHERE source=?", (source,)).fetchone()
             cp.require(existing is not None and hashlib.sha256(existing[0]).hexdigest()==existing[1],
                        "stored snapshot missing or corrupted")
-            cp.require(canonical(strict_json(existing[0]))==canonical(strict_json(raw)),"reconstruction mismatch")
+            same=canonical(strict_json(existing[0]))==canonical(strict_json(raw))
+            # Only an explicit recovery of exactly this hold lets the signed full
+            # catalog replace a snapshot that was rebuilt from a diff.
+            replace=(not same and recover and existing[2]=="diff"
+                     and quarantine[0]=="catalog_reconstruction_mismatch")
+            if not same and not replace:
+                raise Contradiction("reconstruction mismatch")
             # A full verification can confirm a reconstructed snapshot, but do not
             # silently overwrite the existing baseline at the same timestamp.
-            if recover:
-                clear_verified_hold(db,source,now_ms)
-            return {"source":source,"status":"unchanged","timestamp":ts,
-                    "packages":len(packages),"releases":len(releases),"non_apk":len(non_apk)}
+            if not replace:
+                if recover:
+                    clear_verified_hold(db,source,now_ms)
+                return {"source":source,"status":"unchanged","timestamp":ts,
+                        "packages":len(packages),"releases":len(releases),"non_apk":len(non_apk)}
         db.execute("DELETE FROM app_search WHERE source=?", (source,))
         db.execute("DELETE FROM non_apk_files WHERE source=?", (source,))
         db.execute("DELETE FROM releases WHERE source=?", (source,))
