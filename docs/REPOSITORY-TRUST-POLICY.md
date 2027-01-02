@@ -1,6 +1,6 @@
 # App Explorer — REPOSITORY-TRUST-POLICY
 
-Document revision: rev.11 | Edition: 0.1.0 (planning) | Last edited: 2027-01-02T00:27:45+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-TRUST-POLICY.md
+Document revision: rev.12 | Edition: 0.1.0 (planning) | Last edited: 2027-01-02T00:36:45+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-TRUST-POLICY.md
 
 I distinguish repository identity, catalog authenticity, artifact hash, APK signer/lineage, publisher identity and software behavior. Default discovery is not blanket update or installation trust. Enroll independent fingerprint, authenticate entry/index-v2 and delta hash chains, atomically stage verified snapshots, enforce monotonic freshness/rollback policy, retain last verified state with stale label; isolate legacy v1 compatibility. Trust rotation requires authenticated policy/evidence and explicit consent, never automatic reset. Signed metadata can still describe malicious apps. Mirror failover only within verified metadata/origin policy; quarantine suspicious repositories; existing cached data cannot authorize stale unverified updates. Store evidence timestamps, source, algorithms, key IDs and reason codes; unknown/partial evidence must be visible. Negative fixtures: wrong key, stale/replayed index, corrupt delta, mismatched hash, hostile URL/redirect, truncation, key rotation, clock skew, same package different signer. No default candidates activated until qualified.
 
@@ -31,3 +31,6 @@ Checkpoint 09: strict ADM requires exact signed size/hash and no redirects; fixe
 
 ## Checkpoint 10
 Synchronization uses only reviewed origins and the enrolled pin. A failing, older or wrongly signed origin is recorded and the next reviewed origin is tried; this can delay an update, never admit one. A mismatching catalog download is refused without a hold, because publishers replace catalogs while clients read them. A signed diff whose result differs from the signed full catalog holds the source. Only explicit recovery of exactly that hold lets the signed full catalog replace the rebuilt snapshot. An unchanged source past its freshness limit is stale, never silently current. New signer sets are reported for review and grant nothing.
+
+## Checkpoint 11
+Showing and trusting are separate. Discovery shows a source only if its publisher signed an update within the last 30 days, a founder rule. A publisher's own shorter limit still blocks trust earlier; such a source is shown with the label stale. Update review keeps explaining a hidden source for an app that is already installed, so nobody is left without a reason. Optional sources are reviewed but never enabled by default.

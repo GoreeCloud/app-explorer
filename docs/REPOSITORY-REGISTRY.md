@@ -1,6 +1,6 @@
 # App Explorer — REPOSITORY-REGISTRY
 
-Document revision: rev.11 | Edition: 0.1.0 (planning) | Last edited: 2027-01-02T00:27:45+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
+Document revision: rev.12 | Edition: 0.1.0 (planning) | Last edited: 2027-01-02T00:36:45+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-REGISTRY.md
 
 Founder revision 2026-12-26: I require precisely 15 independently qualified default-enabled discovery sources at initial release (supersedes earlier 20). The provisional list below reflects successful host catalog import, not popularity rank or production trust enrollment.
 | # | Provisional default candidate | Intended coverage |
@@ -17,7 +17,7 @@ Founder revision 2026-12-26: I require precisely 15 independently qualified defa
 | 10 | MM20 Apps | Launchers/utilities |
 | 11 | SpiritCroc | Android utilities |
 | 12 | c:geo | Geocaching |
-| 13 | FUTO | Multimedia/input |
+| 13 | IronFox | Private web browser |
 | 14 | microG | Google services alternatives |
 | 15 | Bitwarden | Password management |
 Every row is unqualified for production: establish canonical publisher URL, repository index format, independently obtained SHA-256 signing fingerprint, signed live index validation, freshness, package sample verification, maintenance, licensing, mirror and privacy policy. Some candidates may be unavailable, inactive or not independent compatible repos; replace failures with eligible alternatives rather than enabling unverifiable sources. FUTO licensing may be source-available; verify each app. Briar maintenance status requires confirmation. Do not treat F-Droid and developer signing identities as interchangeable. Additional directory target 75–100 qualified entries, no hard limit: microG, Calyx Institute, iodéOS, Shelter, PurpleI2P, FFUpdater, Wind Offline, Netsyms are research candidates; segregate archives/nightlies/OS-specific/unofficial. Enrollment via URL, QR, share, configuration and bundles; no fingerprint inferred from untrusted origin. Official protocol: https://f-droid.org/docs/ ; community directory https://forum.f-droid.org/ .
@@ -50,3 +50,11 @@ Prior c:geo incomplete acquisition resolved through strict ADM candidate; 51,744
 
 ## Checkpoint 10
 All 15 provisional sources synchronized in one run on 2027-01-02 UTC, zero holds. Publisher-declared license fields: absent for all five FUTO apps, for Session and for one MM20 app; source link absent for two F-Droid apps. A declaration is not a license decision. Molly last signed on 2026-12-04 and passes the 30-day limit on 2027-01-03. Zero production-qualified defaults. See [evidence](CATALOG-SYNC-EVIDENCE.md).
+
+## Checkpoint 11 — founder decisions of 2027-01-01
+- **FUTO is optional.** It stays reviewed and can be added by a person, but is not a default.
+- **IronFox takes its default place.** One private web browser and its nightly channel, declared MPL-2.0 with a source link, at https://fdroid.ironfoxoss.org/fdroid/repo . Pin C5E291B5A571F9C8CD9A9799C2C94E02EC9703948893F2CA756D67B94204F904, read from the project's GitHub and GitLab pages and its own download page. Its publisher advises against F-Droid clients in general, because of concerns about F-Droid itself, and prefers its own download. Neither F-Droid nor IzzyOnDroid carries it in the catalogs checked.
+- **Considered instead:** Cromite (GPL-3.0, server answered 502), Collabora Office (no license declared), Breezy Weather and Threema Libre (already in F-Droid), Calyx Institute (aimed at CalyxOS), PurpleI2P (not updated for 66 days).
+- **A source not updated in the last 30 days is not shown.** It returns by itself after its publisher's next update. Molly is the next one affected, on 2027-01-03, unless it updates.
+
+One real artifact was acquired from the reviewed origin and verified with SDK Build Tools 36.0.0: org.ironfoxoss.ironfox, version code 2016202986 (arm64), 172,683,759 bytes, SHA-256 731d2adac42f25aa4451d66b945de3cb8184a43dfad19fadbad1178aa384d178, declared and actual signer equal. It was not installed or executed. IronFox is as unqualified for production as the other fourteen.

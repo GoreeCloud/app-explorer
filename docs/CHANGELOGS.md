@@ -1,6 +1,6 @@
 # App Explorer — CHANGELOGS
 
-Document revision: rev.11 | Edition: 0.1.0 (planning) | Last edited: 2027-01-02T00:27:45+00:00 | Status: Documentation-only plan | Location: docs/CHANGELOGS.md
+Document revision: rev.12 | Edition: 0.1.0 (planning) | Last edited: 2027-01-02T00:36:45+00:00 | Status: Documentation-only plan | Location: docs/CHANGELOGS.md
 
 ## 2026-12-26 — planning baseline
 I establish the separate App Explorer product plan, native Android scope, 20-source qualification requirement, security model, signature features, roadmap, integration and testing requirements. This is documentation only; no implementation, upstream import, package, release or deployment.
@@ -33,3 +33,6 @@ Reuse UCLI ADM strict transfer candidate; implement catalog-bound host adapter, 
 
 ## 2027-01-02 — checkpoint 10
 Add origin-bound catalog synchronization: signed entry, publisher diff, full fallback, change summary and an honest stale state. Hold a source when its signed diff and signed full catalog disagree. First live publisher diff transitions. 19 additional tests (136 total). No release.
+
+## 2027-01-02 — checkpoint 11
+Hide sources not updated in 30 days. Make FUTO optional and add IronFox as a default candidate. Raise the download ceiling from 128 to 256 MiB. Run the synchronization tests in hosted CI. 4 tests added, 140 in total. No release.

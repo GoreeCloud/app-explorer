@@ -1,6 +1,6 @@
 # GoreeCloud App Explorer
 
-Document revision: rev.11 | Edition: 0.1.0 (planning) | Last edited: 2027-01-02T00:27:45+00:00 | Status: Documentation-only plan | Location: README.md
+Document revision: rev.12 | Edition: 0.1.0 (planning) | Last edited: 2027-01-02T00:36:45+00:00 | Status: Documentation-only plan | Location: README.md
 
 A native, decentralized Android client for discovering, verifying, downloading and managing third-party applications from F-Droid-compatible repositories. Target: 15 curated independently qualified sources enabled for discovery, optional developer release adapters, offline search, signer-aware updates and transparent provenance. Independent of GoreeCloud App Store. Kotlin + Jetpack Compose; GC UI and Material 3 Expressive. No required account, advertising or paywalls. No runnable application, APK, deployment or release yet. Apache-2.0 original work; no third-party code imported. See [roadmap](docs/ROADMAP.md), [planned features](docs/PLANNED%20FEATURES.md), [trust policy](docs/REPOSITORY-TRUST-POLICY.md) and [security](SECURITY.md).
 
@@ -31,4 +31,4 @@ The host source_fetch.py now has 15 explicit source/pin origin sets, superseding
 Use `python3 tools/trust/adm_download.py DATABASE PRIVATE_WORKSPACE SOURCE PACKAGE SHA256 SDK_BUILD_TOOLS REVIEWED_ADM_BINARY ADM_BINARY_SHA256` with a reviewed strict-size candidate from [UCLI PR #97](https://github.com/GoreeCloud/UCLI-tools/pull/97). Private job key binds exact catalog and binary; all output must pass SDK identity verification. See [evidence](docs/ADM-DOWNLOAD-EVIDENCE.md). No install authorization.
 
 ## Catalog synchronization (host development)
-Run `python3 tools/trust/catalog_sync.py DATABASE CLASSES all` with an enrolled private store, or name single sources. It downloads the signed entry, then the publisher's diff, and the full catalog only if needed. `--confirm` also compares the result with the full catalog. `--recover` re-authenticates a held source after review. The exit code is 1 if any source was refused. Test with `python3 tests/test_catalog_sync.py`. See [evidence](docs/CATALOG-SYNC-EVIDENCE.md). No app or installation.
+Run `python3 tools/trust/catalog_sync.py DATABASE CLASSES all` with an enrolled private store, or name single sources; `all` means the 15 defaults, without optional ones. Sources not updated in 30 days are not shown in search. It downloads the signed entry, then the publisher's diff, and the full catalog only if needed. `--confirm` also compares the result with the full catalog. `--recover` re-authenticates a held source after review. The exit code is 1 if any source was refused. Test with `python3 tests/test_catalog_sync.py`. See [evidence](docs/CATALOG-SYNC-EVIDENCE.md). No app or installation.
