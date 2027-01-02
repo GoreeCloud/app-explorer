@@ -1,6 +1,6 @@
 # App Explorer — IMPLEMENTED FEATURES
 
-Document revision: rev.10 | Edition: 0.1.0 (planning) | Last edited: 2026-12-28T02:15:06+00:00 | Status: Documentation-only plan | Location: docs/IMPLEMENTED FEATURES.md
+Document revision: rev.11 | Edition: 0.1.0 (planning) | Last edited: 2027-01-02T00:27:45+00:00 | Status: Documentation-only plan | Location: docs/IMPLEMENTED FEATURES.md
 
 No application code, runtime, APK, repository sync, installation engine, integrated service or release has been verified. This is a documentation-only planning baseline. The separate App Store and APK Installer implementations are not App Explorer implementation evidence. Any subsequent feature entry must cite the exact revision, tests, supported platform and known gaps; distinguish source admission, build, installation, deployment and live behavior.
 
@@ -29,3 +29,6 @@ All 15 provisional source/pin origin sets configured. Live fresh acquisition 14/
 
 ## Checkpoint 09
 First-party ADM strict transport candidate and App Explorer host adapter implemented; five new adapter tests. Live F-Droid and c:geo strict acquisitions passed, resolving prior incomplete c:geo transfer. 15/15 successful origin acquisitions across checkpoints 08–09. Full ADM Go tests/vet and strict TLS interrupted recovery passed. No installed binary replacement or native app. [Evidence](ADM-DOWNLOAD-EVIDENCE.md).
+
+## Checkpoint 10 — live catalog synchronization
+Host reference only. For each reviewed source it fetches the signed entry, then the publisher's diff, and the full catalog only when no diff applies or the diff fails. First live publisher diff transitions verified, each rebuilt catalog equal to the signed full catalog. All 15 provisional sources refreshed in one run. Unchanged sources cost one signed entry. An update reports added and removed packages and releases, and any signer set not declared before for a known package. Disagreement between a signed diff and the signed full catalog holds the source; only an explicit recovery from the full catalog releases it. 136 local tests (19 new). No application, installation, default activation or release. See [evidence](CATALOG-SYNC-EVIDENCE.md).

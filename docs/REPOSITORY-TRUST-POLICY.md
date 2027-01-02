@@ -1,6 +1,6 @@
 # App Explorer — REPOSITORY-TRUST-POLICY
 
-Document revision: rev.10 | Edition: 0.1.0 (planning) | Last edited: 2026-12-28T02:15:06+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-TRUST-POLICY.md
+Document revision: rev.11 | Edition: 0.1.0 (planning) | Last edited: 2027-01-02T00:27:45+00:00 | Status: Documentation-only plan | Location: docs/REPOSITORY-TRUST-POLICY.md
 
 I distinguish repository identity, catalog authenticity, artifact hash, APK signer/lineage, publisher identity and software behavior. Default discovery is not blanket update or installation trust. Enroll independent fingerprint, authenticate entry/index-v2 and delta hash chains, atomically stage verified snapshots, enforce monotonic freshness/rollback policy, retain last verified state with stale label; isolate legacy v1 compatibility. Trust rotation requires authenticated policy/evidence and explicit consent, never automatic reset. Signed metadata can still describe malicious apps. Mirror failover only within verified metadata/origin policy; quarantine suspicious repositories; existing cached data cannot authorize stale unverified updates. Store evidence timestamps, source, algorithms, key IDs and reason codes; unknown/partial evidence must be visible. Negative fixtures: wrong key, stale/replayed index, corrupt delta, mismatched hash, hostile URL/redirect, truncation, key rotation, clock skew, same package different signer. No default candidates activated until qualified.
 
@@ -28,3 +28,6 @@ Explicit known source and pin bound to reviewed HTTPS origin set. Only selected 
 15 fixed provisional source/pin origin sets. Different source, even with matching signer, requires review. Different signer or pin, held/non-fresh source, equal/lower version or same artifact blocked. No lineage or compatibility inference. c:geo incomplete transfer refused without hold; no relaxation of timeout or integrity requirements.
 
 Checkpoint 09: strict ADM requires exact signed size/hash and no redirects; fixed origin, pin and catalog admission/recheck, local job locked and bound to reviewed binary digest. Partial state never install-authorized. Generic ADM failure remains unclassified and refused; no automatic hold without evidence. Original source_fetch unchanged.
+
+## Checkpoint 10
+Synchronization uses only reviewed origins and the enrolled pin. A failing, older or wrongly signed origin is recorded and the next reviewed origin is tried; this can delay an update, never admit one. A mismatching catalog download is refused without a hold, because publishers replace catalogs while clients read them. A signed diff whose result differs from the signed full catalog holds the source. Only explicit recovery of exactly that hold lets the signed full catalog replace the rebuilt snapshot. An unchanged source past its freshness limit is stale, never silently current. New signer sets are reported for review and grant nothing.
