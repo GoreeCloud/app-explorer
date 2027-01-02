@@ -1,8 +1,8 @@
 # App Explorer — IMPLEMENTED FEATURES
 
-Document revision: rev.12 | Edition: 0.1.0 (planning) | Last edited: 2027-01-02T00:36:45+00:00 | Status: Documentation-only plan | Location: docs/IMPLEMENTED FEATURES.md
+Document revision: rev.13 | Edition: 0.1.0 (planning) | Last edited: 2027-01-02T08:13:05+00:00 | Status: Development | Location: docs/IMPLEMENTED FEATURES.md
 
-No application code, runtime, APK, repository sync, installation engine, integrated service or release has been verified. This is a documentation-only planning baseline. The separate App Store and APK Installer implementations are not App Explorer implementation evidence. Any subsequent feature entry must cite the exact revision, tests, supported platform and known gaps; distinguish source admission, build, installation, deployment and live behavior.
+**No release.** There is a development preview for Android and a host reference. Nothing here is a Candidate or Stable, and no source is production-qualified. The separate App Store and APK Installer implementations are not App Explorer evidence.
 
 ## Development reference probe
 The host-only JDK EntryProbe validates the signed entry.json payload using JarFile verification and the SHA-256 certificate pin; rejects unexpected/duplicate members, missing payload, unsigned/tampered payload, invalid/wrong pin, oversized entry, symlink and truncated input. Twelve synthetic tests passed locally using JDK 21, compiled for Java 17. Six live entry signatures matched published pins; see [evidence](ENTRY-PROBE-EVIDENCE.md). No Android engine, index verification, persistent trust, APK verification, install, release or deployment.
@@ -35,3 +35,6 @@ Host reference only. For each reviewed source it fetches the signed entry, then 
 
 ## Checkpoint 11
 Host reference only. Search, variants and Source Fusion hide sources not updated in 30 days, and status reports whether each source is shown. Optional sources are separate from the 15 defaults. The download ceiling now equals the inspector's 256 MiB, with a time limit that grows with size. 140 local tests. No application or release.
+
+## Android preview 0.1.0-dev.1 — January 2, 2027
+Kotlin and Compose, Android 12 and later. Setup, Discover, search with filters, app pages, Library, Updates, Sources, settings, three tips and three animations, from the founder-approved drawings. The engine checks the pinned signature, age and rollback, streams a whole list, and applies publisher differences app by app. Installing uses the App Store installer: exact size and SHA-256, then name, version, signers and permissions, then Android's own question. Daily checks and one notification are optional. See [evidence and limits](ANDROID-EVIDENCE.md).

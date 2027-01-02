@@ -1,5 +1,8 @@
 # App Explorer — INTEGRATIONS
 
-Document revision: rev.1 | Edition: 0.1.0 (planning) | Last edited: 2026-12-26T14:38:08+00:00 | Status: Documentation-only plan | Location: docs/INTEGRATIONS.md
+Document revision: rev.2 | Edition: 0.1.0 (planning) | Last edited: 2027-01-02T08:13:05+00:00 | Status: Development | Location: docs/INTEGRATIONS.md
 
 I require six MIPS assessments and qualified contracts: GC UI (native tokens/components), Mesh (authorized interoperability/orchestration), Identity (optional private account, never needed for public catalog), Open Sync (encrypted preferences, favorites and manifests only by consent), Wardveil (security evidence), GoreeShield (privacy evidence). Additional: APK Installer qualified inspection/install engine, Access and Spaces scoped Android/profile APIs, Notify optional notices, Drive/Backup explicit exports/recovery, DNS/VPN optional network policy/private access, Launcher widgets/shortcuts, Terminal CLI. AI optional natural-language discovery, comparisons, changelog/permission explanations; disclose providers/costs, consent for external processing, no installed-app inventory sent by default. No mandatory App Store backend. Each adapter handles absent service, denied/revoked scope, offline use, contract/version and isolation. No current integration is qualified. Expose only optional authenticated scoped APIs/CLI/MCP; no remote install bypass.
+
+## Android preview, January 2, 2027
+GoreeCloud UI: the Compose library 1.3.0 supplies the theme, and the approved drawings decide the screens. The installer is shared code from App Store and APK Installer. Mesh, Identity, Open Sync, Wardveil and GoreeShield are not integrated. Identity has no use while there are no accounts. Codi is not used in the app, because its Android bridge is not qualified.

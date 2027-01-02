@@ -1,6 +1,6 @@
 # App Explorer — KNOWN-ISSUES
 
-Document revision: rev.12 | Edition: 0.1.0 (planning) | Last edited: 2027-01-02T00:36:45+00:00 | Status: Documentation-only plan | Location: docs/KNOWN-ISSUES.md
+Document revision: rev.13 | Edition: 0.1.0 (planning) | Last edited: 2027-01-02T08:13:05+00:00 | Status: Development | Location: docs/KNOWN-ISSUES.md
 
 Open planning gaps: 20 candidate endpoints/fingerprints/live signed indexes unverified; no authoritative popularity ranking; some candidates may not qualify; current Android distribution and update restrictions require confirmation; exact upstream code and license audits pending; APK Installer shared contracts and CI/device maturity require verification; GC UI/MIPS/Codi capability and adapter qualification pending; no implemented app, benchmark, integration, release, deployment or final brand assets. Preserve and track via the project work register; never mark these done without evidence.
 
@@ -25,3 +25,10 @@ Checkpoint 09: c:geo prior timeout resolved in separate ADM candidate test. Stri
 Checkpoint 10: live publisher diff and contradictory diff/full hold, open since checkpoint 04, are resolved in the host reference. Still open: the new synchronization tests are not in hosted CI, because the login used may not change workflow files; they passed locally. The largest catalog needs about 820 MiB of memory to apply a diff, which a phone cannot give; the Android engine must stream it. Publishers that rarely release pass the 30-day limit and turn stale although nothing is wrong; the limit needs a founder-approved rule per source. Guardian's mirror lacks a listed diff that its primary origin has; the full fallback covers it. F-Droid's Cloudflare mirror answers automated requests with a browser check; it is not used. A full catalog at one source that changes during download is refused until the next run. Licensing, maintenance, endpoint privacy, Codi/Android bridge and production qualification remain open. See [evidence](CATALOG-SYNC-EVIDENCE.md).
 
 Checkpoint 11: the synchronization tests now run in hosted CI, and the 30-day question of checkpoint 10 is decided: old sources are hidden. Still open: 17 listed packages have files above the 256 MiB ceiling; IronFox mixes stable and nightly builds in one source, so channels need labels; installed apps from a hidden source need a clear notice in the Android app.
+
+## Android preview 0.1.0-dev.1
+- The first list of F-Droid is large. On the test phone, loading and sorting it took about a minute.
+- A download ends when Android stops the app. It can be started again.
+- Widgets, a language choice, tablet details and split packages are missing.
+- Known security holes are not checked. Every app page says so.
+- The preview is signed with a test key. A release needs its own key.
