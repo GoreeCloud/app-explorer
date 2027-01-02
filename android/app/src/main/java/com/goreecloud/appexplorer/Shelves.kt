@@ -133,14 +133,18 @@ internal class Shelves(context: Context, private val phone: PhoneKind) : SQLiteO
     private fun shown(now: Long) = "a.source IN (SELECT id FROM source WHERE used=1 AND time>${now - SHOW_DAYS * 86_400_000L} AND (problem IS NULL OR problem<>'CONTRADICTION')) AND a.code IS NOT NULL"
     private val columns = "a.source, a.id, a.name, a.line, a.icon, a.size, a.code, a.version, a.updated, a.warnings, count(*) - 1, min(a.rank)"
 
+    /** What is known about an app before its page is read. */
+    private val names = android.util.LruCache<String, String>(2000)
+    fun nameOf(id: String): String? = names[id]
+
     private fun Cursor.card() = Card(
         getString(0), getString(1), getString(2), getString(3).orEmpty(), getString(4)?.split(' ', limit = 3)?.let { Picture(it[2], it[0], it[1].toLong()) },
         getLong(5), getLong(6), getString(7), getLong(8), getString(9).orEmpty().split(' ').filter(String::isNotEmpty), getInt(10),
-    )
+    ).also { names.put(it.id, it.name) }
 
     fun count(now: Long): Int = readableDatabase.rawQuery("SELECT count(DISTINCT a.id) FROM app a WHERE ${shown(now)}", null).use { it.moveToFirst(); it.getInt(0) }
 
-    fun newest(now: Long, most: Int = 200): List<Card> = readableDatabase.rawQuery("SELECT $columns, max(a.added) AS day FROM app a WHERE ${shown(now)} GROUP BY a.id ORDER BY day DESC LIMIT $most", null).use { it.list { card() } }
+    fun newest(now: Long, most: Int = 200, since: Long = 0): List<Card> = readableDatabase.rawQuery("SELECT $columns, max(a.added) AS day FROM app a WHERE ${shown(now)} AND a.added>$since GROUP BY a.id ORDER BY day DESC LIMIT $most", null).use { it.list { card() } }
 
     fun group(names: List<String>, now: Long, most: Int = 400): List<Card> = readableDatabase.rawQuery(
         "SELECT $columns FROM app a WHERE ${shown(now)} AND (${names.joinToString(" OR ") { "a.groups LIKE ?" }}) GROUP BY a.id ORDER BY a.updated DESC LIMIT $most",

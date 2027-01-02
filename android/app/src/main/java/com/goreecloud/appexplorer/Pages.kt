@@ -132,7 +132,7 @@ internal fun SourcePage(explorer: Explorer, id: String, back: () -> Unit, link: 
         Text("${many(count, "app")} on your phone ${if (count == 1) "comes" else "come"} from here or ${if (count == 1) "matches" else "match"} it.", Modifier.padding(vertical = 8.dp), style = words(15.sp))
         Lead("Its website", source.site, { link("https://${source.site}") }, G.Info)
         Heading("Key, for experts")
-        androidx.compose.foundation.text.selection.SelectionContainer { Text(source.pin.chunked(4).joinToString(" "), style = words(14.sp).copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace), color = LocalInk.current.quiet) }
+        OwnMenu { androidx.compose.foundation.text.selection.SelectionContainer { Text(source.pin.chunked(4).joinToString(" "), style = words(14.sp).copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace), color = LocalInk.current.quiet) } }
     }
 }
 

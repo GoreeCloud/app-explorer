@@ -109,6 +109,9 @@ internal const val PHONE = "phone"
 
 private val plates = listOf(0xFF5A4FCF, 0xFF0E7C86, 0xFFB8357F, 0xFF2E6BD6, 0xFF2F7F3E, 0xFF9A5B00, 0xFF7A4BC2, 0xFFB3402A).map(::Color)
 
+internal fun plate(name: String) = plates[(name.hashCode() and 0x7fffffff) % plates.size]
+internal fun firstLetter(name: String) = name.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?"
+
 /** An app's own icon. Until it is here, or when there is none, its first letter stands in. */
 @Composable
 internal fun AppIcon(source: String, icon: Picture?, name: String, size: Dp, modifier: Modifier = Modifier) {
@@ -118,8 +121,8 @@ internal fun AppIcon(source: String, icon: Picture?, name: String, size: Dp, mod
     val shape = RoundedCornerShape(size * 0.28f)
     val now = image
     if (now != null) Image(now, null, modifier.size(size).clip(shape), contentScale = ContentScale.Crop)
-    else Box(modifier.size(size).background(plates[(name.hashCode() and 0x7fffffff) % plates.size], shape).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
-        Text(name.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?", color = Color.White, style = words((size.value * 0.42f).sp, 700, 1.0))
+    else Box(modifier.size(size).background(plate(name), shape).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+        Text(firstLetter(name), color = Color.White, style = words((size.value * 0.42f).sp, 700, 1.0))
     }
 }
 

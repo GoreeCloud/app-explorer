@@ -23,5 +23,22 @@
         </activity>
         <!-- Android's answers about an install. No other app can reach it. -->
         <receiver android:name=".install.InstallAnswer" android:exported="false"/>
+        <!-- The four widgets. Only Android can reach them. -->
+        <receiver android:name=".FindWidget" android:exported="false" android:label="@string/widget_find">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_find"/>
+        </receiver>
+        <receiver android:name=".UpdatesWidget" android:exported="false" android:label="@string/widget_updates">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_updates"/>
+        </receiver>
+        <receiver android:name=".SourcesWidget" android:exported="false" android:label="@string/widget_sources">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_sources"/>
+        </receiver>
+        <receiver android:name=".NewWidget" android:exported="false" android:label="@string/widget_new">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_new"/>
+        </receiver>
     </application>
 </manifest>

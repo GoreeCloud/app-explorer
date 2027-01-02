@@ -11,8 +11,8 @@ android {
         applicationId = "com.goreecloud.appexplorer"
         minSdk = 31
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.1.0-dev.2"
+        versionCode = 3
+        versionName = "0.1.0-dev.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -31,7 +31,7 @@ android {
     dependenciesInfo { includeInApk = false; includeInBundle = false }
     lint { warningsAsErrors = false; abortOnError = true }
 }
-kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+kotlin { compilerOptions { optIn.add("androidx.compose.foundation.ExperimentalFoundationApi"); jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 dependencies {
     implementation(project(":engine"))
     implementation("com.goreecloud.ui:gc-ui-compose:1.3.0")

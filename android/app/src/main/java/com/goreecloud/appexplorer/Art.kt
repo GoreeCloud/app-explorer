@@ -181,6 +181,16 @@ internal fun EmptyArt(modifier: Modifier = Modifier) {
     }
 }
 
+/** Nobody answers: the shelves wait, and so does the clock. */
+@Composable
+internal fun SlowArt(modifier: Modifier = Modifier) = Field(modifier) {
+    shelves()
+    for (x in listOf(41f, 61f)) for (y in listOf(67.5f, 91.5f)) drawRoundRect(Color(0xFFC9AE74), Offset(x - 8f, y - 7.5f), Size(16f, 15f), CornerRadius(4.5f), Stroke(2.2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 3f))))
+    awning()
+    drawCircle(Color.White, 15f, Offset(88f, 88f)); drawCircle(Shop.rim, 15f, Offset(88f, 88f), style = Stroke(4.5f))
+    drawPath(pathOf("M88 80v8l6 4"), Shop.rim, style = Stroke(3.6f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
+
 @Composable
 internal fun LabsArt(modifier: Modifier = Modifier) = Field(modifier) {
     shelves(); tile(Offset(38f, 64f), .528f, Ware.Note); tile(Offset(84f, 64f), .528f, Ware.Chat)

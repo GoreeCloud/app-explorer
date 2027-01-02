@@ -47,7 +47,18 @@ jobs:
           arch: x86_64
           profile: pixel_6
           working-directory: android
-          script: gradle --no-daemon :app:connectedDebugAndroidTest
+          # The pictures are kept also when a test fails, so that a person can look at them.
+          script: |
+            gradle --no-daemon :app:connectedDebugAndroidTest || touch failed
+            adb pull /sdcard/Download/looks . || true
+            test ! -f failed
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: looks-${{ matrix.api-level }}
+          path: android/looks
+          if-no-files-found: ignore
+          retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

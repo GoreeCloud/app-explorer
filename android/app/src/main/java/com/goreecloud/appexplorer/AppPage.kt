@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -34,6 +35,7 @@ internal interface PageAsks {
     fun allow()
     fun space()
     fun info(id: String)
+    fun find(words: String)
 }
 
 @Composable
@@ -45,7 +47,12 @@ internal fun AppPage(explorer: Explorer, id: String, asks: PageAsks, pad: Paddin
     val mine = all?.firstOrNull { it.id == id }
     val offers by produceState<List<Offer>?>(null, id, look.round) { value = withContext(Dispatchers.IO) { explorer.offers(id) } }
     var picked by rememberSaveable(id) { mutableStateOf<String?>(null) }
-    val list = offers ?: return
+    val list = offers ?: return Column(Modifier.fillMaxSize().padding(pad), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.widthIn(max = PageWide).fillMaxWidth().padding(horizontal = 20.dp)) {
+            if (alone) RoundGlyph(G.Back, "Back", asks::back, Modifier.padding(top = 8.dp).offset(x = (-12).dp)) else Spacer(Modifier.height(20.dp))
+            PageOutline(explorer.shelves.nameOf(id) ?: mine?.name)
+        }
+    }
     val offer = list.firstOrNull { it.source.id == picked } ?: list.firstOrNull { it.source.id == mine?.offer?.source?.id } ?: list.firstOrNull()
     val step = steps[id]
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(pad), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -60,66 +67,96 @@ internal fun AppPage(explorer: Explorer, id: String, asks: PageAsks, pad: Paddin
                 return@Column
             }
             val app = offer.app
-            Row(Modifier.padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-                AppIcon(offer.source.id, app.icon, app.name, 72.dp)
+            // Beside a list, there is room for two columns.
+            val two = !alone
+            val decide = two && step == null && mine?.update != null && mine.wants.isNotEmpty() && offer.release === mine.update
+            Row(Modifier.padding(top = if (two) 14.dp else 0.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                AppIcon(offer.source.id, app.icon, app.name, if (two) 84.dp else 72.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(app.name, Modifier.semantics { heading() }, style = words(25.sp, 800, 1.15))
-                    Text(app.line.ifEmpty { app.maker.orEmpty() }, style = words(14.sp), color = ink.quiet)
+                    Text(app.name, Modifier.semantics { heading() }, style = words(if (two) 27.sp else 25.sp, 800, 1.15))
+                    Text(if (decide) "From version ${mine?.version} to version ${offer.release.version}" else app.line.ifEmpty { app.maker.orEmpty() }, style = words(if (two) 16.sp else 14.sp), color = ink.quiet)
                 }
+                if (two && step == null && mine == null) Pill("Install from ${offer.source.name}", { asks.install(offer) })
             }
             if (step != null) Way(app.name, offer, step, mine, explorer, asks)
-            else Buttons(offer, mine, list, asks)
-            Screenshots(offer, list)
-            Heading("Where you can get it")
-            list.forEach { one ->
-                val key = mine?.let { m -> list.firstOrNull { it.source.id == m.offer?.source?.id }?.release?.signers }
-                Row(Modifier.fillMaxWidth().selectable(one === offer, role = Role.RadioButton, enabled = step == null) { picked = one.source.id }.heightIn(min = 60.dp).padding(vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        Text(one.source.name, style = RowName)
-                        Text("Version ${one.release.version}, ${size(one.release.size)}. ${one.source.line}", style = RowLine, color = ink.quiet)
-                        if (key != null && one.release.signers.toSet() != key.toSet()) Text("Signed differently from the one on your phone, so you can’t switch without starting over", style = RowLine, color = ink.care)
-                    }
-                    if (one === offer) Tag("Chosen")
+            else if (decide && mine != null) {
+                Fact(false, "It now asks for: ${mine.wants.joinToString(", ").replaceFirstChar(Char::lowercase)}. Version ${mine.version} did not.")
+                Row(Modifier.padding(vertical = 8.dp), Arrangement.spacedBy(12.dp)) {
+                    Pill("Allow update", { asks.install(offer) })
+                    Pill("Stay on ${mine.version.take(12)}", { explorer.choices.skipped += "$id ${offer.release.code}" }, soft = true)
                 }
-                Line()
             }
-            if (list.size > 1 && mine == null) {
-                val different = list.map { it.release.signers.toSet() }.toSet().size > 1
-                if (different) Text("These are signed by different people. You can’t switch later without starting over.", Modifier.padding(top = 8.dp), style = words(14.sp), color = ink.quiet)
+            else if (!(two && mine == null)) Buttons(offer, mine, list, asks)
+            Screenshots(offer, list)
+            val where: Block = {
+                Heading("Where you can get it")
+                list.forEach { one ->
+                    val key = mine?.let { m -> list.firstOrNull { it.source.id == m.offer?.source?.id }?.release?.signers }
+                    Row(Modifier.fillMaxWidth().selectable(one === offer, role = Role.RadioButton, enabled = step == null) { picked = one.source.id }.heightIn(min = 60.dp).padding(vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text(one.source.name, style = RowName)
+                            Text("Version ${one.release.version}, ${size(one.release.size)}. ${one.source.line}", style = RowLine, color = ink.quiet)
+                            if (key != null && one.release.signers.toSet() != key.toSet()) Text("Signed differently from the one on your phone, so you can’t switch without starting over", style = RowLine, color = ink.care)
+                        }
+                        if (one === offer) Tag("Chosen")
+                    }
+                    Line()
+                }
+                if (list.size > 1 && mine == null) {
+                    val different = list.map { it.release.signers.toSet() }.toSet().size > 1
+                    if (different) Text("These are signed by different people. You can’t switch later without starting over.", Modifier.padding(top = 8.dp), style = words(14.sp), color = ink.quiet)
+                }
             }
-            Heading("What we checked")
-            Fact(true, "${offer.source.name}’s list is signed with the key we know")
-            Fact(true, "The file must match that list exactly, or it is not installed")
-            app.license?.let { if (it.equals("Unknown", true) || it.equals("Proprietary", true)) Fact(false, "No open license") else Fact(true, "License: ${it.replace("-only", "").replace("-or-later", " or later")}") } ?: Fact(false, "No license declared")
-            offer.release.warnings.forEach { Fact(false, Words.warning(it)) }
-            if ("KnownVuln" !in offer.release.warnings) Fact(false, "Not checked: known security holes")
-            val asksFor = Words.of(offer.release.asks(Build.VERSION.SDK_INT))
-            Heading("What it can ask for")
-            Text(
-                if (asksFor.isEmpty()) "Nothing that reaches your things or the internet." else (if ("The internet" in asksFor) "" else "It can’t use the internet. ") + asksFor.mapIndexed { i, it -> if (i == 0) it else it.replaceFirstChar(Char::lowercase) }.joinToString(", ") + ". Android asks you first for most of these.",
-                style = words(15.sp, 400, 1.45), color = ink.quiet,
-            )
-            offer.release.notes?.let { Heading("What is new"); More(it) }
-            if (app.about.isNotEmpty()) { Heading("About this app"); More(app.about) }
-            Heading("Good to know")
-            app.maker?.let { Text("Made by $it", Modifier.padding(bottom = 6.dp), style = words(15.sp)) }
-            if (shotsOf(offer, list) == null) Text("Its sources have no screenshots of it.", Modifier.padding(bottom = 6.dp), style = words(15.sp), color = ink.quiet)
-            Text("Last update ${ago(app.updated)}", Modifier.padding(bottom = 6.dp), style = words(15.sp), color = ink.quiet)
-            app.code?.let { one -> Lead("Source code", host(one), { asks.link(one) }, G.Code) }
-            app.site?.let { one -> Lead("Website", host(one), { asks.link(one) }, G.Info) }
-            app.problems?.let { one -> Lead("Report a problem to its makers", host(one), { asks.link(one) }, G.Help) }
-            if (mine != null) Lead("Settings in Android", "Permissions, storage and removing the app", { asks.info(id) }, G.Gear)
+            val checked: Block = {
+                Heading("What we checked")
+                Fact(true, "${offer.source.name}’s list is signed with the key we know")
+                Fact(true, "The file must match that list exactly, or it is not installed")
+                app.license?.let { if (it.equals("Unknown", true) || it.equals("Proprietary", true)) Fact(false, "No open license") else Fact(true, "License: ${it.replace("-only", "").replace("-or-later", " or later")}") } ?: Fact(false, "No license declared")
+                offer.release.warnings.forEach { Fact(false, Words.warning(it)) }
+                if ("KnownVuln" !in offer.release.warnings) Fact(false, "Not checked: known security holes")
+            }
+            val asked: Block = {
+                val asksFor = Words.of(offer.release.asks(Build.VERSION.SDK_INT))
+                Heading("What it can ask for")
+                Text(
+                    if (asksFor.isEmpty()) "Nothing that reaches your things or the internet." else (if ("The internet" in asksFor) "" else "It can’t use the internet. ") + asksFor.mapIndexed { i, it -> if (i == 0) it else it.replaceFirstChar(Char::lowercase) }.joinToString(", ") + ". Android asks you first for most of these.",
+                    style = words(15.sp, 400, 1.45), color = ink.quiet,
+                )
+            }
+            val fresh: Block? = offer.release.notes?.let { notes -> { Heading(if (decide) "What the makers say" else "What is new"); More(notes, asks::find) } }
+            val about: Block? = app.about.takeIf { it.isNotEmpty() }?.let { text -> { Heading("About this app"); More(text, asks::find) } }
+            val good: Block = {
+                Heading("Good to know")
+                app.maker?.let { Text("Made by $it", Modifier.padding(bottom = 6.dp), style = words(15.sp)) }
+                if (shotsOf(offer, list) == null) Text("Its sources have no screenshots of it.", Modifier.padding(bottom = 6.dp), style = words(15.sp), color = ink.quiet)
+                Text("Last update ${ago(app.updated)}", Modifier.padding(bottom = 6.dp), style = words(15.sp), color = ink.quiet)
+                app.code?.let { one -> Lead("Source code", host(one), { asks.link(one) }, G.Code) }
+                app.site?.let { one -> Lead("Website", host(one), { asks.link(one) }, G.Info) }
+                app.problems?.let { one -> Lead("Report a problem to its makers", host(one), { asks.link(one) }, G.Help) }
+                if (mine != null) Lead("Settings in Android", "Permissions, storage and removing the app", { asks.info(id) }, G.Gear)
+            }
+            val same: Block? = if (decide && mine != null) ({
+                Heading("Same as before")
+                Fact(true, "Signed by the same people")
+                Fact(true, "From ${offer.source.name}")
+                app.releases.firstOrNull { it.code == mine.code }?.let { old -> if (offer.release.warnings.all { it in old.warnings }) Fact(true, "No new ads or trackers known") }
+            }) else null
+            if (two) listOfNotNull(same, fresh.takeIf { decide }, where, checked, asked, about, fresh.takeIf { !decide }, good).chunked(2).forEach { pair ->
+                Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(32.dp)) { for (i in 0..1) Column(Modifier.weight(1f)) { pair.getOrNull(i)?.invoke(this) } }
+            } else for (one in listOfNotNull(where, checked, asked, fresh, about, good)) one()
         }
     }
 }
 
+private typealias Block = @Composable ColumnScope.() -> Unit
+
 private fun host(address: String) = address.removePrefix("https://").substringBefore('/').removePrefix("www.")
 
 @Composable
-private fun More(text: String) {
+private fun More(text: String, onFind: (String) -> Unit) {
     var all by rememberSaveable(text) { mutableStateOf(false) }
     val long = text.length > 420 || text.count { it == '\n' } > 7
-    Text(text, style = words(15.sp, 400, 1.45), color = LocalInk.current.quiet, maxLines = if (all || !long) Int.MAX_VALUE else 7, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    OwnMenu(onFind = onFind) { SelectionContainer { Text(text, style = words(15.sp, 400, 1.45), color = LocalInk.current.quiet, maxLines = if (all || !long) Int.MAX_VALUE else 7, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     if (long) Quiet(if (all) "Show less" else "Show all", { all = !all }, Modifier.offset(x = (-12).dp))
 }
 

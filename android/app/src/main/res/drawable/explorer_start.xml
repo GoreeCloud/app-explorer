@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android cuts the picture at the start to a circle. This leaves room for the handle of the magnifier. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/explorer_launcher_foreground" android:inset="11%"/>

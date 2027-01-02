@@ -56,7 +56,9 @@ internal class Mine(
 )
 
 /** What happens with the lists right now. */
-internal data class Look(val busy: Boolean = false, val at: String? = null, val done: Long = 0, val size: Long = 0, val offline: Boolean = false, val round: Int = 0)
+internal data class Look(val busy: Boolean = false, val at: String? = null, val done: Long = 0, val size: Long = 0, val offline: Boolean = false, val round: Int = 0,
+    /** Changes with every sign of life from a source. */
+    val heard: Long = 0)
 
 /** Everything that outlives a screen: the lists, the phone's apps, and the way to new ones. There is one per process. */
 internal class Explorer private constructor(private val context: Context) {
@@ -83,6 +85,9 @@ internal class Explorer private constructor(private val context: Context) {
     /** Looks at every source that is on. Small ones first, so that there is something to see early. */
     fun refresh(only: String? = null) { scope.launch { refreshNow(only) } }
 
+    /** When nobody answered: waits once more, or begins anew when the last look is over. */
+    fun askAgain() { looking.update { it.copy(heard = it.heard + 1) }; if (!looking.value.busy) refresh() }
+
     /** When the app is opened: only if nothing was read yet, or the last look was more than half a day ago. */
     fun refreshIfOld() { scope.launch { if (!looking.value.busy && (!metered() || !choices.onlyWifi || shelves.sources().none { it.time > 0 }) && shelves.sources().filter { it.on }.any { System.currentTimeMillis() - it.checked > 43_200_000L }) refreshNow() else lookAtPhone() } }
 
@@ -96,7 +101,7 @@ internal class Explorer private constructor(private val context: Context) {
                     val source = Sources.find(one.id) ?: continue
                     looking.update { it.copy(at = source.name, done = 0, size = 0) }
                     try {
-                        sync.run(source, System.currentTimeMillis(), shelves.mustReadAgain(source.id) || one.problem == Why.CONTRADICTION.name) { done, size -> looking.update { it.copy(done = done, size = size) } }
+                        sync.run(source, System.currentTimeMillis(), shelves.mustReadAgain(source.id) || one.problem == Why.CONTRADICTION.name) { done, size -> looking.update { it.copy(done = done, size = size, heard = it.heard + 1) } }
                     } catch (e: Rejected) {
                         shelves.problem(source.id, e.why.name)
                     } catch (_: IOException) {
@@ -126,7 +131,11 @@ internal class Explorer private constructor(private val context: Context) {
         @Suppress("DEPRECATION")
         val here = if (Build.VERSION.SDK_INT >= 33) packages.getInstalledPackages(PackageManager.PackageInfoFlags.of(0)) else packages.getInstalledPackages(0)
         compare(here.map { Triple(it.packageName, it.versionName.orEmpty(), it.lastUpdateTime) }, now)
+        tellWidgets()
     }
+
+    /** Shows the newest state outside of the app too. */
+    private fun tellWidgets() = Widget.update(context)
 
     private fun compare(here: List<Triple<String, String, Long>>, now: Long) {
         val known = shelves.known(here.map { it.first })

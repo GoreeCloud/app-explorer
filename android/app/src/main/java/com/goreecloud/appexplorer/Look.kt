@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -17,6 +18,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -37,12 +42,18 @@ import com.goreecloud.ui.material3.GoreeCloudExpressiveTheme
 internal class Ink(
     val page: Color, val ink: Color, val quiet: Color, val line: Color, val main: Color, val onMain: Color, val soft: Color, val onSoft: Color, val bar: Color,
     val good: Color, val care: Color, val warn: Color, val onWarn: Color, val rim: Color, val dark: Boolean,
+    /** What stands in for something that is still on its way. */
+    val rest: Color, val shade: Color,
 )
 private val Light = Ink(Color(0xFFFBFCFC), Color(0xFF14181B), Color(0xFF56626A), Color(0xFFE3E8EA), Color(0xFF00707F), Color.White, Color(0xFFD3F2F4), Color(0xFF00444E), Color(0xFAFFFFFF),
-    Color(0xFF14803C), Color(0xFF9A5B00), Color(0xFFFFE3B3), Color(0xFF5B3500), Color(0xFF1E2A5A), false)
+    Color(0xFF14803C), Color(0xFF9A5B00), Color(0xFFFFE3B3), Color(0xFF5B3500), Color(0xFF1E2A5A), false, Color(0xFFE4EAEC), Color(0xFFCFD8DB))
 private val Dark = Ink(Color(0xFF0F1315), Color(0xFFEEF2F3), Color(0xFFA5B1B7), Color(0xFF262D31), Color(0xFF6FDCE6), Color(0xFF00343B), Color(0xFF0B4550), Color(0xFFEAFCFF), Color(0xFA1B2226),
-    Color(0xFF6FDC8C), Color(0xFFFFC766), Color(0xFF5A3B00), Color(0xFFFFE0A8), Color(0xFF3ED2C4), true)
+    Color(0xFF6FDC8C), Color(0xFFFFC766), Color(0xFF5A3B00), Color(0xFFFFE0A8), Color(0xFF3ED2C4), true, Color(0xFF232B30), Color(0xFF36424A))
 internal val LocalInk = staticCompositionLocalOf { Light }
+/** True inside a line of a list that stands out. Soft buttons would vanish there. */
+internal val LocalMarked = staticCompositionLocalOf { false }
+/** On a tablet: the app whose page stands beside the list. */
+internal val LocalOpened = staticCompositionLocalOf<String?> { null }
 /** True when the person or the phone asks for less movement. */
 internal val LocalStill = staticCompositionLocalOf { false }
 
@@ -81,6 +92,10 @@ internal enum class G(val path: String) {
     Discover(ring(12.0, 12.0, 9.0) + "M15.5 8.5l-2 5-5 2 2-5Z"), Library(box(4.0, 4.0, 7.0, 7.0, 2.0) + box(13.0, 4.0, 7.0, 7.0, 2.0) + box(4.0, 13.0, 7.0, 7.0, 2.0) + box(13.0, 13.0, 7.0, 7.0, 2.0)),
     Sources(ring(12.0, 5.0, 2.5) + ring(5.0, 18.0, 2.5) + ring(19.0, 18.0, 2.5) + "M12 8v4M12 12l-5 4M12 12l5 4"), Gear("M4 7h9M17 7h3M4 17h3M11 17h9" + ring(15.0, 7.0, 2.0) + ring(9.0, 17.0, 2.0)),
     Bulb("M9 17h6M10 20h4M8 14a6 6 0 1 1 8 0c-.7.7-1 1.5-1 3H9c0-1.5-.3-2.3-1-3Z"), Shield("M12 3L5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6Z"), Code("M8 7l-5 5 5 5M16 7l5 5-5 5"), Doc("M7 3h7l4 4v14H7ZM10 12h5M10 16h5"),
+    Copy(box(8.0, 8.0, 12.0, 12.0, 3.0) + "M16 8V6a2 2 0 0 0 -2 -2H6a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h2"), Paste(box(6.0, 5.0, 12.0, 16.0, 3.0) + "M9 5a3 2 0 0 1 6 0v2H9ZM9.5 12h5M9.5 16h5"),
+    Cut(ring(7.0, 18.0, 2.5) + ring(17.0, 18.0, 2.5) + "M8.4 16L16 4M15.6 16L8 4"), All("M4 7V5a1 1 0 0 1 1 -1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1 -1 1h-2M7 20H5a1 1 0 0 1 -1 -1v-2M8 9h8M8 12h8M8 15h5"),
+    Share(ring(6.0, 12.0, 2.5) + ring(17.0, 6.0, 2.5) + ring(17.0, 18.0, 2.5) + "M8.3 10.8l6.4 -3.5M8.3 13.2l6.4 3.5"), Link("M10 14a4 4 0 0 0 6 0l3 -3a4 4 0 0 0 -6 -6l-1 1M14 10a4 4 0 0 0 -6 0l-3 3a4 4 0 0 0 6 6l1 -1"),
+    Name("M5 7V5h14v2M12 5v14M9 19h6"),
 }
 
 internal fun pathOf(data: String): Path = PathParser().parsePathString(data).toPath()
@@ -89,13 +104,13 @@ private val drawn = HashMap<G, Path>()
 @Composable
 internal fun Glyph(which: G, size: Dp = 24.dp, tint: Color = LocalContentColor.current, modifier: Modifier = Modifier, width: Float = 2f) {
     val path = remember(which) { drawn.getOrPut(which) { pathOf(which.path) } }
-    Canvas(modifier.size(size)) { scale(this.size.width / 24f, pivot = androidx.compose.ui.geometry.Offset.Zero) { drawPath(path, tint, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round)) } }
+    Canvas(modifier.size(size)) { scale(this.size.width / 24f, pivot = Offset.Zero) { drawPath(path, tint, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round)) } }
 }
 
 @Composable
 internal fun Pill(
     label: String, onClick: () -> Unit, modifier: Modifier = Modifier, soft: Boolean = false, wide: Boolean = false, says: String = label,
-    fill: Color = if (soft) LocalInk.current.soft else LocalInk.current.main, ink: Color = if (soft) LocalInk.current.onSoft else LocalInk.current.onMain,
+    fill: Color = if (soft && !LocalMarked.current) LocalInk.current.soft else LocalInk.current.main, ink: Color = if (soft && !LocalMarked.current) LocalInk.current.onSoft else LocalInk.current.onMain,
 ) = Surface(
     onClick, modifier.then(if (wide) Modifier.fillMaxWidth() else Modifier).sizeIn(minWidth = 64.dp, minHeight = if (wide) 54.dp else 48.dp)
         .semantics { role = Role.Button; if (says != label) contentDescription = says },
@@ -173,12 +188,13 @@ internal fun Fact(good: Boolean, text: String) = Row(Modifier.fillMaxWidth().pad
 @Composable
 internal fun Heading(text: String) = Text(text, Modifier.padding(top = 18.dp, bottom = 4.dp).semantics { heading() }, style = Part)
 
-/** One app in a list. The words open its page, and [action] is what can be done right here. */
+/** One app in a list. The words open its page, holding them offers to copy or share, and [action] is what can be done right here. */
 @Composable
-internal fun AppRow(source: String, icon: com.goreecloud.appexplorer.engine.Picture?, name: String, line: String, from: String?, onOpen: () -> Unit, modifier: Modifier = Modifier, here: String? = null, action: @Composable RowScope.() -> Unit) {
+internal fun AppRow(source: String, icon: com.goreecloud.appexplorer.engine.Picture?, name: String, line: String, from: String?, onOpen: () -> Unit, modifier: Modifier = Modifier, here: String? = null, id: String? = here, action: @Composable RowScope.() -> Unit) {
     val ink = LocalInk.current
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Surface(onOpen, Modifier.weight(1f), shape = RoundedCornerShape(16.dp), color = Color.Transparent, contentColor = ink.ink) {
+    var held by remember { mutableStateOf(false) }
+    Row(modifier.fillMaxWidth().then(if (held || (id != null && id == LocalOpened.current)) Modifier.drawBehind { val side = 10.dp.toPx(); drawRoundRect(ink.soft, Offset(-side, 0f), Size(size.width + 2 * side, size.height), CornerRadius(22.dp.toPx())) } else Modifier), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).combinedClickable(onLongClickLabel = if (id != null) "Copy or share" else null, onLongClick = if (id != null) ({ held = true }) else null, onClick = onOpen)) {
             Row(Modifier.heightIn(min = 72.dp).padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
                 if (here != null) PhoneIcon(here, name, 48.dp) else AppIcon(source, icon, name, 48.dp)
                 Column(Modifier.weight(1f)) {
@@ -189,7 +205,8 @@ internal fun AppRow(source: String, icon: com.goreecloud.appexplorer.engine.Pict
             }
         }
         Spacer(Modifier.width(12.dp))
-        action()
+        CompositionLocalProvider(LocalMarked provides (held || (id != null && id == LocalOpened.current))) { action() }
+        if (held && id != null) AppMenu(id, name) { held = false }
     }
     Line()
 }

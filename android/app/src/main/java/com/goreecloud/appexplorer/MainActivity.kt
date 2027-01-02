@@ -17,6 +17,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.ComposeFoundationFlags
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -33,10 +35,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toBitmap
 import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import com.goreecloud.appexplorer.install.Step
@@ -49,6 +53,8 @@ internal class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
+        // App Explorer's own menu for words needs the newer way of Compose.
+        ComposeFoundationFlags.isNewContextMenuEnabled = true
         super.onCreate(savedInstanceState)
         // Nothing is loaded before the person has gone through the setup.
         if (savedInstanceState == null && explorer.choices.setupDone) explorer.refreshIfOld()
@@ -62,7 +68,7 @@ internal class MainActivity : ComponentActivity() {
                 if (choices.shots == Shots.Block) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(choices.recents)
             }
-            ExplorerTheme(dark, choices.still) { Main(intent?.getStringExtra(OPEN) == Place.Updates.name) }
+            ExplorerTheme(dark, choices.still) { Main(intent?.getStringExtra(OPEN)) }
         }
     }
 
@@ -70,14 +76,15 @@ internal class MainActivity : ComponentActivity() {
     override fun onStop() { super.onStop(); if (explorer.choices.shots == Shots.Once && !isChangingConfigurations) explorer.choices.shots = Shots.Block }
 
     @Composable
-    private fun Main(updates: Boolean) {
+    private fun Main(from: String?) {
         val choices = explorer.choices
         val ink = LocalInk.current
         var step by rememberSaveable { mutableIntStateOf(1) }
-        var place by rememberSaveable { mutableStateOf(if (updates) Place.Updates else Place.Discover) }
+        var place by rememberSaveable { mutableStateOf(Place.entries.firstOrNull { it.name == from } ?: Place.Discover) }
         // What is on top of the places. The last one is on screen.
-        var above by rememberSaveable { mutableStateOf(listOf<String>()) }
+        var above by rememberSaveable { mutableStateOf(listOfNotNull(from?.takeIf { it == FIND || (it.startsWith(APP) && PACKAGE_NAME.matches(it.removePrefix(APP))) })) }
         val targets = remember { Targets() }
+        val wanted = remember { mutableStateOf<String?>(null) }
         // Keeps what was typed and how far a list was scrolled, also while another page is on top.
         val kept = rememberSaveableStateHolder()
         val steps by explorer.installer.steps.collectAsState()
@@ -119,6 +126,7 @@ internal class MainActivity : ComponentActivity() {
                 override fun link(address: String) = openLink(address)
                 override fun allow() { start(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, address(packageName))) }
                 override fun space() { start(Intent(StorageManager.ACTION_MANAGE_STORAGE)) }
+                override fun find(words: String) { wanted.value = words; go(FIND) }
                 override fun info(id: String) { start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, address(id))) }
             }
         }
@@ -150,7 +158,7 @@ internal class MainActivity : ComponentActivity() {
             }
             val top: @Composable (String, Boolean) -> Unit = { what, alone ->
                 kept.SaveableStateProvider(what) { when {
-                    what == FIND -> Search(explorer, asks, sheet, back)
+                    what == FIND -> Search(explorer, asks, sheet, wanted, back)
                     what.startsWith(APP) -> AppPage(explorer, what.removePrefix(APP), page, sheet, alone)
                     what.startsWith(SOURCE) -> SourcePage(explorer, what.removePrefix(SOURCE), back, ::openLink, sheet)
                     what == SETTINGS -> SettingsPage(choices, settings, sheet)
@@ -158,8 +166,8 @@ internal class MainActivity : ComponentActivity() {
                 } }
             }
             if (wide) Row(Modifier.fillMaxSize().padding(start = bars.calculateStartPadding(androidx.compose.ui.unit.LayoutDirection.Ltr))) {
-                Box(Modifier.width(108.dp).fillMaxHeight(), Alignment.Center) { Bar(place, true) { place = it; above = emptyList() } }
-                Box(Modifier.width(420.dp).fillMaxHeight()) { if (above.firstOrNull() == FIND) Search(explorer, asks, pad, { above = above - FIND }) else places() }
+                Box(Modifier.width(108.dp).fillMaxHeight().padding(top = bars.calculateTopPadding()), Alignment.Center) { Image(remember { requireNotNull(getDrawable(R.mipmap.ic_launcher)).toBitmap(216, 216).asImageBitmap() }, null, Modifier.align(Alignment.TopCenter).padding(top = 26.dp).size(54.dp)); Bar(place, true) { place = it; above = emptyList() } }
+                CompositionLocalProvider(LocalOpened provides above.lastOrNull { it.startsWith(APP) }?.removePrefix(APP)) { Box(Modifier.width(400.dp).fillMaxHeight()) { if (FIND in above) kept.SaveableStateProvider(FIND) { Search(explorer, asks, pad, wanted) { kept.removeState(FIND); above = above - FIND } } else places() } }
                 Box(Modifier.width(1.dp).fillMaxHeight().background(ink.line))
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     val last = above.lastOrNull { it != FIND }
@@ -221,9 +229,10 @@ internal class MainActivity : ComponentActivity() {
 
     companion object {
         const val OPEN = "open"
-        private const val APP = "app "
+        const val APP = "app "
+        private val PACKAGE_NAME = Regex("[A-Za-z][A-Za-z0-9_.]{2,254}")
         private const val SOURCE = "source "
         private const val SETTINGS = "settings "
-        private const val FIND = "find"
+        const val FIND = "find"
     }
 }

@@ -3,6 +3,7 @@ package com.goreecloud.appexplorer
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,6 +15,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,6 +31,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -84,7 +87,15 @@ internal fun Discover(explorer: Explorer, asks: Asks, pad: PaddingValues, target
             when (tab) { 0 -> explorer.shelves.today(now); 1 -> explorer.shelves.newest(now); else -> explorer.shelves.group(tabs[tab].second, now) }
         }
     }
-    val count by produceState(0, look.round) { value = withContext(Dispatchers.IO) { explorer.shelves.count(System.currentTimeMillis()) } }
+    val shelf by produceState<Shelf?>(null, look.round) {
+        value = withContext(Dispatchers.IO) {
+            val on = explorer.shelves.sources().filter { it.on }
+            Shelf(explorer.shelves.count(System.currentTimeMillis()), on.isNotEmpty() && on.all { it.checked == 0L && it.problem == null }, on.isNotEmpty() && on.all { it.problem == Why.UNREACHABLE.name })
+        }
+    }
+    val count = shelf?.apps ?: 0
+    val silent = silent(shelf?.apps == 0 && look.busy, look.heard)
+    val nobody = shelf?.apps == 0 && !look.offline && (silent || (!look.busy && shelf?.unanswered == true))
     val list = rememberLazyListState()
     LaunchedEffect(tab) { list.scrollToItem(0) }
     LazyColumn(Modifier.fillMaxSize(), list, pad, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -102,14 +113,19 @@ internal fun Discover(explorer: Explorer, asks: Asks, pad: PaddingValues, target
                 }
             }
         }
-        if (look.busy) item(key = "busy") { Busy(look) }
-        if (count > 0) item(key = "tabs") { Tabs(tabs.map { it.first }, tab, Modifier.widthIn(max = PageWide)) { tab = it } }
+        if (look.busy && !nobody) item(key = "busy") { Busy(look) }
+        if (shelf == null || count > 0) item(key = "tabs") { Tabs(tabs.map { it.first }, tab, Modifier.widthIn(max = PageWide)) { tab = it } }
         val now = cards
         when {
+            shelf == null -> item(key = "wait") { ListOutline(tab == 0) }
             count == 0 && look.offline -> item(key = "offline") { Offline(asks, false) }
-            count == 0 && look.busy -> item(key = "first") { Center { LookArt(Modifier.width(240.dp)); Say("Filling the shelves", "The first time takes a few minutes. The largest list has more than 5,000 apps. After that, only changes are loaded.") } }
+            nobody -> item(key = "nobody") { Nobody(explorer::askAgain) }
+            count == 0 && (look.busy || shelf?.untouched == true) -> {
+                item(key = "first") { Text("The first time takes a minute or two. After that, only changes are loaded.", Modifier.widthIn(max = PageWide).fillMaxWidth().padding(20.dp, 0.dp, 20.dp, 12.dp), style = words(15.sp), color = ink.quiet) }
+                item(key = "wait") { ListOutline(true) }
+            }
             count == 0 -> item(key = "none") { Center { EmptyArt(Modifier.width(240.dp)); Say("The shelves are empty", "No source could be read."); Pill("Try again", asks::refresh) } }
-            now == null -> {}
+            now == null -> item(key = "wait") { ListOutline(tab == 0) }
             now.isEmpty() -> item(key = "nothing") { Center { EmptyArt(Modifier.width(240.dp)); Say("Nothing here yet", "The sources that are on have no apps in this group.") } }
             else -> {
                 if (look.offline) item(key = "old") { Text("You are offline. This list is from ${ago(explorerTime(explorer))}.", Modifier.widthIn(max = PageWide).fillMaxWidth().padding(20.dp, 12.dp), style = words(15.sp), color = ink.quiet) }
@@ -124,27 +140,33 @@ internal fun Discover(explorer: Explorer, asks: Asks, pad: PaddingValues, target
     }
 }
 
+/** How full the shelves are: how many [apps], whether no source was asked yet, and whether none answered. */
+private class Shelf(val apps: Int, val untouched: Boolean, val unanswered: Boolean)
+
 private fun explorerTime(explorer: Explorer) = explorer.shelves.sources().maxOf { it.checked }
 
 internal fun Modifier.target(targets: Targets, name: String) = composedTarget(targets, name)
 
 @Composable
 internal fun Listed(card: Card, here: Boolean, asks: Asks, mark: Modifier = Modifier) = Box(Modifier.widthIn(max = PageWide).padding(horizontal = 20.dp)) {
+    val ink = LocalInk.current
     val source = Sources.find(card.source)?.name ?: card.source
-    AppRow(card.source, card.icon, card.name, card.line, "From $source" + if (card.others > 0) " and ${card.others} more" else "", { asks.app(card.id) }, mark) {
-        if (here) Pill("Open", { asks.open(card.id) }, soft = true, says = "Open ${card.name}") else Pill("Get", { asks.app(card.id) }, soft = true, says = "Get ${card.name}")
+    AppRow(card.source, card.icon, card.name, card.line, "From $source" + if (card.others > 0) " and ${card.others} more" else "", { asks.app(card.id) }, mark, id = card.id) {
+        if (LocalOpened.current == card.id) Glyph(G.Go, 20.dp, ink.onSoft) else if (here) Pill("Open", { asks.open(card.id) }, soft = true, says = "Open ${card.name}") else Pill("Get", { asks.app(card.id) }, soft = true, says = "Get ${card.name}")
     }
 }
 
 /** One app gets more room each day. Nobody can pay for it. */
 @Composable
-private fun Feature(card: Card, asks: Asks) = Surface({ asks.app(card.id) }, Modifier.fillMaxWidth().padding(bottom = 8.dp).semantics { role = Role.Button }, color = Color.Transparent, contentColor = Color.White) {
-    Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFF04566A), Color(0xFF087F8C)))), Alignment.Center) {
+private fun Feature(card: Card, asks: Asks) {
+    var held by remember { mutableStateOf(false) }
+    CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides Color.White) { Box(Modifier.fillMaxWidth().padding(bottom = 8.dp).combinedClickable(onLongClickLabel = "Copy or share", onLongClick = { held = true }) { asks.app(card.id) }.background(Brush.linearGradient(listOf(Color(0xFF04566A), Color(0xFF087F8C)))), Alignment.Center) {
         Row(Modifier.widthIn(max = PageWide).fillMaxWidth().padding(20.dp, 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             AppIcon(card.source, card.icon, card.name, 66.dp)
             Column { Text("Today’s find", style = words(13.sp, 700)); Text(card.name, style = words(20.sp, 800, 1.2)); Text(card.line, style = words(14.sp, 600), maxLines = 3) }
         }
-    }
+        if (held) AppMenu(card.id, card.name) { held = false }
+    } }
 }
 
 @Composable
@@ -185,7 +207,7 @@ internal fun Offline(asks: Asks, list: Boolean) = Center {
 }
 
 @Composable
-internal fun Search(explorer: Explorer, asks: Asks, pad: PaddingValues, onBack: () -> Unit) {
+internal fun Search(explorer: Explorer, asks: Asks, pad: PaddingValues, wanted: MutableState<String?>, onBack: () -> Unit) {
     val ink = LocalInk.current
     val look by explorer.look.collectAsState()
     val mine by explorer.mine.collectAsState()
@@ -203,7 +225,10 @@ internal fun Search(explorer: Explorer, asks: Asks, pad: PaddingValues, onBack: 
         }
     }
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { if (text.isEmpty()) focus.requestFocus() }
+    val keys = LocalSoftwareKeyboardController.current
+    // Words that were chosen somewhere else in the app.
+    LaunchedEffect(wanted.value) { wanted.value?.let { text = clean(it); wanted.value = null } }
+    LaunchedEffect(Unit) { if (text.isEmpty() && wanted.value == null) focus.requestFocus() }
     LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = pad, horizontalAlignment = Alignment.CenterHorizontally) {
         item(key = "field") {
             Row(Modifier.widthIn(max = PageWide).fillMaxWidth().padding(20.dp, 12.dp, 20.dp, 10.dp).background(ink.soft, CircleShape).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -211,8 +236,8 @@ internal fun Search(explorer: Explorer, asks: Asks, pad: PaddingValues, onBack: 
                     RoundGlyph(G.Back, "Back", onBack)
                     Box(Modifier.weight(1f).padding(vertical = 12.dp)) {
                         if (text.isEmpty()) Text("Name or what it does", Modifier.clearAndSetSemantics { }, style = words(16.sp, 500), color = ink.onSoft)
-                        BasicTextField(text, { text = it.take(80) }, Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "Search apps" }, singleLine = true, textStyle = words(16.sp, 500).copy(color = ink.ink),
-                            cursorBrush = SolidColor(ink.main), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search))
+                        OwnMenu(Modifier.fillMaxWidth(), onPasted = { keys?.hide() }) { BasicTextField(text, { text = clean(it) }, Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "Search apps" }, singleLine = true, textStyle = words(16.sp, 500).copy(color = ink.ink),
+                            cursorBrush = SolidColor(ink.main), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions { keys?.hide() }) }
                     }
                     if (text.isNotEmpty()) RoundGlyph(G.Close, "Clear", { text = ""; focus.requestFocus() }) else Spacer(Modifier.width(48.dp))
                 }
@@ -224,6 +249,7 @@ internal fun Search(explorer: Explorer, asks: Asks, pad: PaddingValues, onBack: 
             }
         }
         val now = found
+        if (now == null && text.isNotBlank()) item(key = "wait") { Column { Spacer(Modifier.height(30.dp)); ListOutline(false) } }
         if (now != null) {
             if (now.first.isEmpty()) item(key = "none") {
                 Center {
@@ -238,6 +264,9 @@ internal fun Search(explorer: Explorer, asks: Asks, pad: PaddingValues, onBack: 
         }
     }
 }
+
+/** Only words: no line breaks or hidden signs, also when they are pasted. */
+internal fun clean(text: String) = text.map { if (it.isISOControl() || it.isWhitespace()) ' ' else it }.joinToString("").trimStart().take(80)
 
 @Composable
 private fun Chip(name: String, on: Boolean, onChange: (Boolean) -> Unit) {
@@ -266,6 +295,7 @@ internal fun LibraryPlace(explorer: Explorer, asks: Asks, pad: PaddingValues) {
                 if (tab == 1) Say("Nothing needs a look", "Your sources still supply every one of these apps.") else { Say("No open apps yet", "Apps that you install from your sources show up here."); Pill("Discover apps", asks::discover) }
             }
         }
+        if (all == null) item { ListOutline(false) }
         items(shown, key = { it.id }) { one ->
             Box(Modifier.widthIn(max = PageWide).padding(horizontal = 20.dp)) {
                 val line = when { one.elsewhere -> "From another place. Your sources can’t update it"; one.offer == null -> "No source supplies it now. It still works"; one.update != null -> "Update ready"; else -> "Updated ${ago(one.touched)}" }
@@ -329,6 +359,7 @@ internal fun UpdatesPlace(explorer: Explorer, asks: Asks, pad: PaddingValues, ta
                 }
             }
         }
+        if (all == null) item { ListOutline(false) }
         if (all != null && fresh.isEmpty()) item { Center { if (look.busy) LookArt(Modifier.width(250.dp)) else ShopArt(Modifier.width(250.dp), backdrop = true); Say(if (look.busy) "Looking around" else "All up to date", if (look.busy) "Each source is checked in turn." else "Checked ${ago(explorerTime(explorer))}."); if (!look.busy) Pill("Check now", asks::refresh, soft = true) } }
         else if (!look.busy) item { Quiet("Check again", asks::refresh, Modifier.padding(top = 8.dp)) }
     }

@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="180dp" android:minHeight="40dp" android:targetCellWidth="4" android:targetCellHeight="1" android:resizeMode="horizontal" android:widgetCategory="home_screen" android:initialLayout="@layout/widget_find" android:previewLayout="@layout/widget_find" android:description="@string/widget_find_about" android:updatePeriodMillis="21600000"/>

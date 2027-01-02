@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">App Explorer</string>
+    <string name="widget_find">Find an app</string>
+    <string name="widget_new">New this week</string>
+    <string name="widget_updates">Updates</string>
+    <string name="widget_sources">Sources</string>
+    <string name="widget_find_about">Opens the search of App Explorer</string>
+    <string name="widget_updates_about">How many updates are ready</string>
+    <string name="widget_sources_about">Whether your sources are fresh</string>
+    <string name="widget_new_about">Four apps that are new this week</string>
 </resources>

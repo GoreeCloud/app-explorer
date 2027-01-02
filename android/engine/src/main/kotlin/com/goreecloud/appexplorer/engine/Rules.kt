@@ -35,7 +35,9 @@ fun hex(bytes: ByteArray): String = buildString(bytes.size * 2) {
 fun sha256(bytes: ByteArray): String = hex(MessageDigest.getInstance("SHA-256").digest(bytes))
 
 /** One place that apps come from. [pin] is the SHA-256 of the certificate that signs its list. */
-class Source(val id: String, val name: String, val line: String, val site: String, val pin: String, val bases: List<String>, val extra: Boolean = false)
+class Source(val id: String, val name: String, val line: String, val site: String, val pin: String, val bases: List<String>, val extra: Boolean = false,
+    /** Where this source has a page for each app. The name of the app follows. */
+    val page: String? = null)
 
 /**
  * The reviewed sources. Addresses and keys are fixed here. They never come from a list that was downloaded.
@@ -43,7 +45,7 @@ class Source(val id: String, val name: String, val line: String, val site: Strin
  */
 object Sources {
     val all = listOf(
-        Source("FDroid", "F-Droid", "Built by F-Droid from the open source", "f-droid.org", "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab", listOf("https://f-droid.org/repo")),
+        Source("FDroid", "F-Droid", "Built by F-Droid from the open source", "f-droid.org", "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab", listOf("https://f-droid.org/repo"), page = "https://f-droid.org/packages/"),
         Source("Bitwarden", "Bitwarden", "From the makers of Bitwarden", "bitwarden.com", "bc54ea6fd1cd5175bcccc47c561c5726e1c3ed7e686b6db4b18bac843a3efe6c", listOf("https://mobileapp.bitwarden.com/fdroid/repo")),
         Source("cgeo", "c:geo", "From the makers of c:geo", "www.cgeo.org", "370bb4d550c391d5dccb6c81fd82fda4892964764e085a09b7e075e9bad5ed98", listOf("https://fdroid.cgeo.org/fdroid/repo")),
         Source("Cryptomator", "Cryptomator", "From the makers of Cryptomator", "cryptomator.org", "f7c3ec3b0d588d3cb52983e9eb1a7421c93d4339a286398e71d7b651e8d8ecdd", listOf("https://static.cryptomator.org/android/fdroid/repo")),
@@ -57,7 +59,7 @@ object Sources {
         Source("Session", "Session", "From the makers of Session", "getsession.org", "db0e5297eb65cc22d6bd93c869943bdcfcb6a07dc69a48a0dd8c7ba698ec04e6", listOf("https://fdroid.getsession.org/fdroid/repo")),
         Source("SimpleX", "SimpleX", "From the makers of SimpleX", "simplex.chat", "9f358ff284d1f71656a2bfaf0e005deae6aa14143720e089f11ff2ddcfeb01ba", listOf("https://app.simplex.chat/fdroid/repo")),
         Source("SpiritCroc", "SpiritCroc", "From the maker of SchildiChat", "spiritcroc.de", "6612ade7e93174a589cf5ba26ed3ab28231a789640546c8f30375ef045bc9242", listOf("https://s2.spiritcroc.de/fdroid/repo")),
-        Source("IzzyOnDroid", "IzzyOnDroid", "Apps as their developers built them", "apt.izzysoft.de", "3bf0d6abfeae2f401707b6d966be743bf0eee49c2561b9ba39073711f628937a", listOf("https://apt.izzysoft.de/fdroid/repo")),
+        Source("IzzyOnDroid", "IzzyOnDroid", "Apps as their developers built them", "apt.izzysoft.de", "3bf0d6abfeae2f401707b6d966be743bf0eee49c2561b9ba39073711f628937a", listOf("https://apt.izzysoft.de/fdroid/repo"), page = "https://apt.izzysoft.de/fdroid/index/apk/"),
         Source("FUTO", "FUTO", "Free to use, but not fully open source", "futo.org", "39d47869d29cbfce4691d9f7e6946a7b6d7e6ff4883497e6e675744ecdfa6d6d", listOf("https://app.futo.org/fdroid/repo"), extra = true),
     )
     private val byId = all.associateBy { it.id }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_page" android:orientation="vertical" android:gravity="center" android:padding="12dp">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginBottom="6dp">
+        <ImageView android:id="@+id/ring" android:layout_width="match_parent" android:layout_height="match_parent" android:tint="@color/widget_main" android:src="@drawable/widget_ring" android:scaleType="fitCenter" android:importantForAccessibility="no"/>
+        <ImageView android:id="@+id/care" android:layout_width="match_parent" android:layout_height="match_parent" android:tint="@color/widget_care" android:scaleType="fitCenter" android:importantForAccessibility="no"/>
+        <TextView android:id="@+id/number" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="15" android:textSize="25sp" android:textColor="@color/widget_ink" android:textStyle="bold" android:layout_gravity="center" android:includeFontPadding="false"/>
+    </FrameLayout>
+    <TextView android:id="@+id/title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="All sources fresh" android:textSize="15sp" android:textColor="@color/widget_ink" android:textStyle="bold" android:gravity="center" android:maxLines="2" android:ellipsize="end"/>
+    <TextView android:id="@+id/line" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Checked at 7:10" android:textSize="13sp" android:textColor="@color/widget_quiet" android:maxLines="1" android:ellipsize="end"/>
+</LinearLayout>
